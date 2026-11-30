@@ -12,6 +12,8 @@ const AdminStatisticManage = () => {
         <StatCard label="작품" value="—" />
         <StatCard label="조회수" value="—" />
         <StatCard label="후기" value="—" />
+        <StatCard label="열람 기록" value="—" />
+        <StatCard label="접속 기록" value="—" />
       </div>
     );
   }
@@ -44,6 +46,8 @@ const AdminStatisticManage = () => {
         <StatCard label="작품" value={stats.scriptCnt} />
         <StatCard label="조회수" value={stats.viewCnt} />
         <StatCard label="후기" value={stats.reviewCnt} />
+        <StatCard label="열람 기록" value={stats.viewLogCnt} />
+        <StatCard label="접속 기록" value={stats.accessLogCnt} />
       </div>
 
       <span className="w-full">

@@ -76,7 +76,7 @@ const AdminDataManage = () => {
         </div>
 
         <LogFilters
-          key={type}
+          key={`filters-${type}`}
           type={type}
           value={{ startDate, endDate, searchType, keyword }}
           onApply={handleApplyFilters}
@@ -85,7 +85,7 @@ const AdminDataManage = () => {
 
         {type === "view" ? (
           <LogTable
-            key="view"
+            key="table-view"
             columns={viewColumns}
             query={viewQuery}
             page={page}
@@ -95,7 +95,7 @@ const AdminDataManage = () => {
           />
         ) : (
           <LogTable
-            key="access"
+            key="table-access"
             columns={accessColumns}
             query={accessQuery}
             page={page}

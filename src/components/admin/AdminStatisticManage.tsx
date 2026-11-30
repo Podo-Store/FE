@@ -32,6 +32,8 @@ const AdminStatisticManage = () => {
     scriptCnt: 0,
     viewCnt: 0,
     reviewCnt: 0,
+    viewLogCnt: 0,
+    accessLogCnt: 0,
   };
   const stats = data ?? EMPTY;
 

@@ -116,6 +116,7 @@ function App() {
           <Route path="admin/scriptManage" element={<AdminSwitch page={0} />} />
           <Route path="admin/orderManage" element={<AdminSwitch page={1} />} />
           <Route path="admin/statisticManage" element={<AdminSwitch page={2} />} />
+          <Route path="admin/dataManage" element={<AdminSwitch page={3} />} />
 
           <Route index element={<PostGallery />} />
           <Route path="v1" element={<MainVer1 />} />

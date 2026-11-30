@@ -6,12 +6,12 @@ import { useAdminStatistics } from "@/hooks/useAdminStatistics";
 import { useAdminViewLogs } from "@/hooks/useAdminViewLogs";
 
 import DataSideMenu from "./DataSideMenu";
+import Highlight from "./Highlight";
 import { getAccessLogColumns, getViewLogColumns, HighlightFn } from "./logColumns";
-import { LOG_TYPES, LogType } from "./logConfig";
+import { getHighlightKeys, LOG_TYPES, LogType } from "./logConfig";
+import LogFilters, { EMPTY_FILTER, LogFilterValue } from "./LogFilters";
 import LogTable from "./LogTable";
 import { useLogSearchParams } from "./useLogSearchParams";
-
-const plainText: HighlightFn = (text) => text || "-";
 
 /** 어드민 데이터 탭 (대본 열람 기록 / 접속 기록) */
 const AdminDataManage = () => {
@@ -34,21 +34,25 @@ const AdminDataManage = () => {
   );
   const { data: stats } = useAdminStatistics();
 
-  const viewColumns = useMemo(() => getViewLogColumns(plainText), []);
-  const accessColumns = useMemo(() => getAccessLogColumns(plainText), []);
+  // 검색 중인 항목의 검색어를 표에서 강조
+  const highlight = useMemo<HighlightFn>(() => {
+    const keys = getHighlightKeys(type, searchType);
+    return (text, key) => {
+      if (!text) return "-";
+      return keyword && keys.includes(key) ? <Highlight text={text} keyword={keyword} /> : text;
+    };
+  }, [type, searchType, keyword]);
+  const viewColumns = useMemo(() => getViewLogColumns(highlight), [highlight]);
+  const accessColumns = useMemo(() => getAccessLogColumns(highlight), [highlight]);
 
   const handleSelectType = (nextType: LogType) => {
     if (nextType === type) return;
     // 세부 탭을 바꾸면 페이지·필터를 초기화하고 페이지 크기만 유지
-    updateSearch({
-      type: nextType,
-      page: 1,
-      startDate: "",
-      endDate: "",
-      searchType: "ALL",
-      keyword: "",
-    });
+    updateSearch({ type: nextType, page: 1, ...EMPTY_FILTER });
   };
+  // 조건이 바뀌면 1페이지부터 다시 조회
+  const handleApplyFilters = (filters: LogFilterValue) => updateSearch({ ...filters, page: 1 });
+  const handleResetFilters = () => updateSearch({ ...EMPTY_FILTER, page: 1 });
   const handlePageChange = useCallback(
     (nextPage: number) => updateSearch({ page: nextPage }),
     [updateSearch]
@@ -70,6 +74,14 @@ const AdminDataManage = () => {
           </p>
           <h2 className="h4-bold">{title}</h2>
         </div>
+
+        <LogFilters
+          key={type}
+          type={type}
+          value={{ startDate, endDate, searchType, keyword }}
+          onApply={handleApplyFilters}
+          onReset={handleResetFilters}
+        />
 
         {type === "view" ? (
           <LogTable

@@ -5,6 +5,10 @@ export interface GetStatisticsResponse {
   scriptCnt: number;
   viewCnt: number;
   reviewCnt: number;
+  /** 대본 열람 기록 수 */
+  viewLogCnt: number;
+  /** 접속 기록 수 */
+  accessLogCnt: number;
 }
 
 export const getStatistics = async (): Promise<GetStatisticsResponse> => {

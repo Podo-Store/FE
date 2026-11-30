@@ -38,11 +38,14 @@ export type AccessLogParams = LogQueryParams<AccessLogSearchType>;
 export interface ViewLog {
   id: number;
   userId: string;
-  nickname: string;
-  email: string;
+  /** 탈퇴한 유저는 null */
+  nickname: string | null;
+  /** 탈퇴한 유저는 null */
+  email: string | null;
   productId: string;
-  title: string;
-  /** ISO 8601 (시간대 표기 없음) */
+  /** 삭제된 작품은 null */
+  title: string | null;
+  /** ISO 8601, KST (오프셋 표기 없음) */
   viewedAt: string;
 }
 
@@ -50,9 +53,11 @@ export interface ViewLog {
 export interface AccessLog {
   id: number;
   userId: string;
-  nickname: string;
-  email: string;
-  /** ISO 8601 (시간대 표기 없음) */
+  /** 탈퇴한 유저는 null */
+  nickname: string | null;
+  /** 탈퇴한 유저는 null */
+  email: string | null;
+  /** ISO 8601, KST (오프셋 표기 없음) */
   accessedAt: string;
 }
 

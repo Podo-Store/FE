@@ -56,7 +56,7 @@ const UserIdCell = ({ userId }: { userId: string }) => (
   </span>
 );
 
-/** "2026-11-10T17:42:11.123456" → 2026.11.10 / 17:42:11 (서버 시각 그대로 표시) */
+/** "2026-11-10T17:42:11.123456"(KST) → 2026.11.10 / 17:42:11 */
 const TimeCell = ({ value }: { value: string | null | undefined }) => {
   if (!value) return <>{EMPTY_TEXT}</>;
 
@@ -79,7 +79,7 @@ const noColumn = <T,>(): LogColumn<T> => ({
   render: (_, no) => no.toLocaleString(),
 });
 
-const userColumns = <T extends { userId: string; nickname: string; email: string }>(
+const userColumns = <T extends { userId: string; nickname: string | null; email: string | null }>(
   highlight: HighlightFn
 ): LogColumn<T>[] => [
   {
@@ -92,13 +92,15 @@ const userColumns = <T extends { userId: string; nickname: string; email: string
     key: "nickname",
     header: "닉네임",
     widthClassName: "w-[112px]",
-    render: (row) => <span title={row.nickname}>{highlight(row.nickname, "nickname")}</span>,
+    render: (row) => (
+      <span title={row.nickname ?? undefined}>{highlight(row.nickname, "nickname")}</span>
+    ),
   },
   {
     key: "email",
     header: "이메일",
     className: "text-grey-6",
-    render: (row) => <span title={row.email}>{highlight(row.email, "email")}</span>,
+    render: (row) => <span title={row.email ?? undefined}>{highlight(row.email, "email")}</span>,
   },
 ];
 
@@ -115,7 +117,7 @@ export const getViewLogColumns = (highlight: HighlightFn): LogColumn<ViewLog>[] 
     key: "title",
     header: "작품 제목",
     className: "p-small-medium",
-    render: (row) => <span title={row.title}>{highlight(row.title, "title")}</span>,
+    render: (row) => <span title={row.title ?? undefined}>{highlight(row.title, "title")}</span>,
   },
   {
     key: "viewedAt",

@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { api } from "@/api/api";
 
 /** Spring `Page` 응답 (화면에서 쓰는 필드만 정의) */
@@ -60,32 +62,42 @@ const compactParams = (params: object) =>
     Object.entries(params).filter(([, value]) => value !== undefined && value !== "")
   );
 
-export const getViewLogs = async (params: ViewLogParams = {}): Promise<PageResponse<ViewLog>> => {
+/**
+ * 서버 에러 메시지(`{ error: "어드민이 아닙니다." }`)를 우선 노출하고,
+ * `response`를 유지해 queryClient의 4xx 재시도 제외 규칙이 동작하게 한다.
+ */
+const toLogApiError = (error: unknown, label: string) => {
+  const response = axios.isAxiosError(error) ? error.response : undefined;
+  const serverMessage: unknown = response?.data?.error;
+  const message =
+    typeof serverMessage === "string" && serverMessage
+      ? serverMessage
+      : `${label} api 호출 실패 ${(error as Error).message}`;
+
+  return Object.assign(new Error(message), { response });
+};
+
+const getLogPage = async <T>(url: string, params: object, label: string) => {
   try {
-    const response = await api.get<PageResponse<ViewLog>>("/admin/logs/views", {
+    const response = await api.get<PageResponse<T>>(url, {
       params: compactParams(params),
       withCredentials: true,
     });
 
-    return response.data;
-  } catch (error) {
-    console.error("Error getViewLogs:", error);
-    throw new Error(`어드민 대본 열람 기록 api 호출 실패 ${(error as Error).message}`);
-  }
-};
-
-export const getAccessLogs = async (
-  params: AccessLogParams = {}
-): Promise<PageResponse<AccessLog>> => {
-  try {
-    const response = await api.get<PageResponse<AccessLog>>("/admin/logs/accesses", {
-      params: compactParams(params),
-      withCredentials: true,
-    });
+    // 페이지 응답이 아니면(HTML 등) 목록이 깨지지 않도록 에러로 처리
+    if (!Array.isArray(response.data?.content)) {
+      throw new Error("응답 형식이 올바르지 않습니다.");
+    }
 
     return response.data;
   } catch (error) {
-    console.error("Error getAccessLogs:", error);
-    throw new Error(`어드민 접속 기록 api 호출 실패 ${(error as Error).message}`);
+    console.error(`Error ${label}:`, error);
+    throw toLogApiError(error, label);
   }
 };
+
+export const getViewLogs = (params: ViewLogParams = {}): Promise<PageResponse<ViewLog>> =>
+  getLogPage<ViewLog>("/admin/logs/views", params, "어드민 대본 열람 기록");
+
+export const getAccessLogs = (params: AccessLogParams = {}): Promise<PageResponse<AccessLog>> =>
+  getLogPage<AccessLog>("/admin/logs/accesses", params, "어드민 접속 기록");

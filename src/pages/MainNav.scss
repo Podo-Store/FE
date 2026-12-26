@@ -21,7 +21,20 @@
   //   display: none;
   // }
   @include r.media-small-mobile {
-    padding: 0 20px;
+    // 로고는 왼쪽, 메뉴 버튼은 오른쪽
+    flex-direction: row-reverse;
+
+    position: sticky;
+    top: 0;
+    z-index: 30;
+
+    padding: 0 16px;
+    height: 48px;
+    box-sizing: border-box;
+
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: none;
   }
 }
 
@@ -39,6 +52,12 @@
     width: /* 30px */ 2.778vh;
     height: /* 24px */ 2.222vh;
   }
+  @include r.media-small-mobile {
+    padding: 10px;
+    margin-right: -10px;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .navbar .navbar_logo {
@@ -51,6 +70,10 @@
     left: 50%;
 
     transform: translateX(-50%);
+  }
+  @include r.media-small-mobile {
+    position: static;
+    transform: none;
   }
 }
 
@@ -85,6 +108,11 @@
   align-items: center;
 
   position: relative;
+
+  // 마이페이지는 하단 탭바로 이동
+  @include r.media-small-mobile {
+    display: none;
+  }
 }
 
 .navbar .navbar_login .my-page-button {

@@ -2,9 +2,9 @@ import { delay, http, HttpResponse } from "msw";
 import type { ScriptItem } from "@/api/user/postListApi";
 import type { Review, ReviewStatistics } from "@/types/review";
 
-const BASE = "http://localhost:8080";
+export const BASE = "http://localhost:8080";
 
-const makePlaceholderImage = (id: number) => `https://picsum.photos/seed/${id}/400/560`;
+export const makePlaceholderImage = (id: number) => `https://picsum.photos/seed/${id}/400/560`;
 
 const makeScript = (overrides: Partial<ScriptItem> & { id: string }): ScriptItem => ({
   title: "제목 없음",
@@ -23,7 +23,7 @@ const makeScript = (overrides: Partial<ScriptItem> & { id: string }): ScriptItem
   scriptPrice: 0,
 });
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+export const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
 
 const base64UrlEncode = (obj: object) =>
   btoa(
@@ -35,7 +35,7 @@ const base64UrlEncode = (obj: object) =>
     .replace(/\//g, "_")
     .replace(/=+$/, "");
 
-const makeFakeJwt = (payload: object) =>
+export const makeFakeJwt = (payload: object) =>
   `${base64UrlEncode({ alg: "none", typ: "JWT" })}.${base64UrlEncode(payload)}.mock-signature`;
 
 const longPlays: ScriptItem[] = [
@@ -853,6 +853,14 @@ const detailReviews: Review[] = [
   },
 ];
 
+// 후기 작성 화면에서 남긴 내 후기 (작품 id → 후기). 새로고침하면 사라집니다.
+export const myReviews = new Map<string, Review>();
+
+const getWorkReviews = (workId: string) => {
+  const mine = myReviews.get(workId);
+  return mine ? [mine, ...detailReviews] : detailReviews;
+};
+
 const toPercent = (count: number, total: number) =>
   total === 0 ? 0 : Math.round((count / total) * 1000) / 10;
 
@@ -882,7 +890,7 @@ const makeReviewStatistics = (reviews: Review[]): ReviewStatistics => {
 
 const detailEngagement = new Map<string, { like: boolean; likeCount: number; viewCount: number }>();
 
-const findDetailWork = (id: string) => {
+export const findDetailWork = (id: string) => {
   const managed = managedWorks.find((work) => work.id === id);
   if (managed) return managed;
 
@@ -907,7 +915,7 @@ const findDetailWork = (id: string) => {
   };
 };
 
-const getPdfResponse = async () => {
+export const getPdfResponse = async () => {
   const pdf = await fetch(new URL("/test.pdf", globalThis.location.origin));
   return pdf.arrayBuffer();
 };
@@ -1021,7 +1029,8 @@ export const handlers = [
     };
     detailEngagement.set(id, engagement);
 
-    const sortedReviews = [...detailReviews].sort((a, b) =>
+    const workReviews = getWorkReviews(id);
+    const sortedReviews = [...workReviews].sort((a, b) =>
       sortType === "LATEST"
         ? new Date(b.date).getTime() - new Date(a.date).getTime()
         : b.likeCount - a.likeCount
@@ -1056,9 +1065,9 @@ export const handlers = [
       scene: work.scene,
       act: work.act,
       intention: work.intention,
-      isReviewWritten: false,
+      isReviewWritten: myReviews.has(id),
       isMine: managedWorks.some((managedWork) => managedWork.id === id),
-      reviewStatistics: makeReviewStatistics(detailReviews),
+      reviewStatistics: makeReviewStatistics(workReviews),
       reviews,
     });
   }),
@@ -1107,7 +1116,7 @@ export const handlers = [
   }),
 
   http.post(`${BASE}/scripts/review/like/:id`, ({ params }) => {
-    const review = detailReviews.find((item) => item.id === params.id);
+    const review = [...detailReviews, ...myReviews.values()].find((item) => item.id === params.id);
     if (!review) return HttpResponse.json({ error: "후기를 찾을 수 없습니다." }, { status: 404 });
     review.isLike = !review.isLike;
     review.likeCount += review.isLike ? 1 : -1;

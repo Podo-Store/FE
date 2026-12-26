@@ -40,7 +40,7 @@ const WarningModal = ({ onClose }: WarningModalProps) => {
 
   return (
     <div
-      className={`box-border fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2  border border-[#2A2323] rounded-[30px] bg-[var(--grey1)] pdf-warning z-10 overflow-hidden`}
+      className={`box-border fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-[480px]:top-[98px] max-[480px]:translate-y-0 border border-[#2A2323] rounded-[30px] bg-[var(--grey1)] pdf-warning z-10 overflow-hidden`}
       style={{
         boxShadow:
           "0 8px 24px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.2)",
@@ -48,7 +48,7 @@ const WarningModal = ({ onClose }: WarningModalProps) => {
     >
       <div
         className={`flex flex-row items-center justify-between box-border border bg-[#2A2323] px-[19px] ${
-          isSmallMobile ? "h-[35px] w-[235px]" : "h-[35px] w-[340px]"
+          isSmallMobile ? "h-[40px] w-full" : "h-[35px] w-[340px]"
         }`}
       >
         <div
@@ -86,8 +86,8 @@ const WarningModal = ({ onClose }: WarningModalProps) => {
       </div>
 
       <p
-        className={`text-center mt-[22px] ${
-          isSmallMobile ? "p-12-medium" : "p-small-medium"
+        className={`text-center mt-[22px] max-[480px]:mb-[24px] ${
+          isSmallMobile ? "p-small-medium" : "p-small-medium"
         }`}
       >
         작품을 무단 복사하거나 <br />

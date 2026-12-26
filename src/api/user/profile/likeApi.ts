@@ -1,5 +1,5 @@
 import { api } from "@/api/api";
-import { ScriptItem } from "@/api/user/postListApi";
+import { getContestScripts, type ScriptItem } from "@/api/user/postListApi";
 
 export interface LikedScriptsResponse {
   longPlay: ScriptItem[];
@@ -49,6 +49,24 @@ export const getLikedShortWorks = async (page: number = 0): Promise<ScriptItem[]
     console.error("Error fetching liked short works:", error);
     throw new Error(`좋아한 단편 작품 API 호출 실패: ${(error as Error).message}`);
   }
+};
+
+const MAX_CONTEST_PAGES = 20;
+
+/**
+ * 좋아한 공모전 작품 목록 조회
+ * 좋아한 공모전 작품만 주는 API가 없어, 공모전 작품 전체를 받아 좋아요한 것만 남긴다.
+ */
+export const getLikedContestWorks = async (): Promise<ScriptItem[]> => {
+  const works = new Map<string, ScriptItem>();
+
+  for (let page = 0; page < MAX_CONTEST_PAGES; page++) {
+    const contestWorks = await getContestScripts(page, "LATEST");
+    if (contestWorks.length === 0) break;
+    contestWorks.forEach((work) => works.set(work.id, work));
+  }
+
+  return [...works.values()].filter((work) => work.like);
 };
 
 export const getLikeStatus = async (id: string): Promise<boolean> => {

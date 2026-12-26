@@ -29,10 +29,12 @@ const PostGallery = () => {
   const activeCategory = searchParams.get("category") || "전체";
   const sortParam = searchParams.get("sortType");
   const sortType: SortType = isSortType(sortParam) ? sortParam : "POPULAR";
-  const [viewType, setViewType] = useState<"grid" | "card">("grid");
+  const { width, widthConditions } = useWindowDimensions();
+  const { isSmallMobile } = widthConditions;
+  // 모바일은 가격을 보여주는 것이 기본
+  const [viewType, setViewType] = useState<"grid" | "card">(isSmallMobile ? "card" : "grid");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const isAuthenticated = useContext(AuthContext)?.isAuthenticated ?? false;
-  const { width } = useWindowDimensions();
   const colNum = width >= 1280 ? 5 : width >= 768 ? 3 : 2;
   const { ref: inViewRef, inView } = useInView({ threshold: 1, triggerOnce: false });
   const { posts, isLoading, hasMore, setPosts } = useGalleryWorks(
@@ -54,11 +56,13 @@ const PostGallery = () => {
   };
 
   return (
-    <div className="flex flex-col m-auto list-wrap-wrap py-[72px]">
-      <div className="mb-5 flex w-full flex-col items-center gap-4 md:mb-[30px] md:flex-row md:items-start md:justify-between md:gap-0">
-        <p className="m-0 self-start pl-[25px] p-medium-bold md:pt-[10px] md:pl-0 sm:h5-bold">
-          작품 둘러보기
-        </p>
+    <div className="flex flex-col m-auto post-gallery list-wrap-wrap py-[72px] max-[480px]:pt-0 max-[480px]:pb-[40px]">
+      <div className="mb-5 max-[480px]:mb-3 flex w-full flex-col items-center gap-4 md:mb-[30px] md:flex-row md:items-start md:justify-between md:gap-0">
+        {!isSmallMobile && (
+          <p className="m-0 self-start pl-[25px] p-medium-bold md:pt-[10px] md:pl-0 sm:h5-bold">
+            작품 둘러보기
+          </p>
+        )}
         <GallerySearch onSubmit={setSubmittedSearch} />
       </div>
 
@@ -74,12 +78,12 @@ const PostGallery = () => {
         sortType={sortType}
         setSortType={(value) => changeParam("sortType", value)}
         stageBottomBorderWidth="w-[100vw]"
-        stageBelt={true}
+        stageBelt={!isSmallMobile}
       />
 
       {isLoading ? (
         <div
-          className="grid gap-6 w-full px-[9.375%] sm:px-0"
+          className="grid gap-6 max-[480px]:gap-x-[10px] w-full px-[9.375%] max-[480px]:px-[16px] sm:px-0"
           style={{ gridTemplateColumns: `repeat(${colNum}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: 10 }).map((_, index) => (
@@ -94,8 +98,8 @@ const PostGallery = () => {
           ))}
         </div>
       ) : (
-        <section className="px-[9.375%] sm:px-0">
-          {CATEGORY_TITLES[activeCategory] && (
+        <section className="px-[9.375%] max-[480px]:px-[16px] sm:px-0">
+          {!isSmallMobile && CATEGORY_TITLES[activeCategory] && (
             <div className="mb-[24px]">
               <p className="p-small-medium sm:h5-medium">{CATEGORY_TITLES[activeCategory]}</p>
             </div>

@@ -65,15 +65,15 @@ const GallerySearch = ({ onSubmit }: GallerySearchProps) => {
   };
 
   return (
-    <div className="relative z-50 w-[calc(100%_-_50px)] max-w-[440px] md:w-[500px] md:max-w-none">
+    <div className="relative z-50 w-[calc(100%_-_50px)] max-w-[440px] max-[480px]:z-[25] max-[480px]:w-[calc(100%_-_32px)] max-[480px]:max-w-none md:w-[500px] md:max-w-none">
       <form
-        className="flex h-10 w-full items-center overflow-hidden rounded-[30px] border border-[#BABABA] bg-[#FBFBFB] max-[479px]:h-9 md:h-12"
+        className="flex h-10 w-full items-center overflow-hidden rounded-[30px] border border-[#BABABA] bg-[#FBFBFB] max-[480px]:h-11 md:h-12"
         onSubmit={handleSubmit}
       >
         <input
           ref={inputRef}
           aria-label="작품 검색"
-          className="h-full min-w-0 flex-1 border-0 bg-transparent py-0 pl-5 pr-2 text-sm text-[#222] outline-none placeholder:text-[#858585] max-[479px]:text-[13px]"
+          className="h-full min-w-0 flex-1 border-0 bg-transparent py-0 pl-5 pr-2 text-sm text-[#222] outline-none placeholder:text-[#858585] max-[480px]:pl-6 max-[480px]:text-[16px]"
           placeholder="작가명, 작품명으로 검색해보세요!"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
@@ -81,7 +81,7 @@ const GallerySearch = ({ onSubmit }: GallerySearchProps) => {
           onBlur={() => setIsFocused(false)}
         />
         <button
-          className="grid h-full w-11 flex-[0_0_44px] place-items-center border-0 bg-transparent text-[#111] cursor-pointer max-[479px]:w-10 max-[479px]:basis-10"
+          className="grid h-full w-11 flex-[0_0_44px] place-items-center border-0 bg-transparent text-[#111] cursor-pointer max-[480px]:w-16 max-[480px]:basis-16"
           type="submit"
           aria-label="검색"
         >

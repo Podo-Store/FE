@@ -41,11 +41,11 @@ export const OnePostCard = ({ posts, viewType, onToggleLike, priority = false }:
   return (
     <div
       key={posts.id}
-      className="group flex w-full max-w-[197px] max-[479px]:w-[120px] flex-col items-center cursor-pointer"
+      className="one-post-card group flex w-full max-w-[197px] max-[479px]:w-[120px] flex-col items-center cursor-pointer"
       onClick={handleCardClick}
     >
       {/* 이미지 */}
-      <div className="flex relative overflow-hidden rounded-[20px] bg-white mb-[7px] w-full border border-[var(--grey3)] transition-transform duration-200 ease-out motion-reduce:transition-none hover:scale-[1.04]">
+      <div className="card-thumbnail flex relative overflow-hidden rounded-[20px] bg-white mb-[7px] w-full border border-[var(--grey3)] transition-transform duration-200 ease-out motion-reduce:transition-none hover:scale-[1.04]">
         {!isImageLoaded && (
           <div
             aria-hidden="true"
@@ -67,7 +67,7 @@ export const OnePostCard = ({ posts, viewType, onToggleLike, priority = false }:
           }}
         />
         <ContestWinnerBadge scriptId={posts.id} />
-        <div className="absolute bottom-[8px] right-[10px] aspect-square w-[35px] max-[479px]:bottom-[6px] max-[479px]:right-[7px] max-[479px]:w-[27px]">
+        <div className="card-like absolute bottom-[8px] right-[10px] aspect-square w-[35px] max-[479px]:bottom-[6px] max-[479px]:right-[7px] max-[479px]:w-[27px]">
           <button onClick={handleLikeClick}>
             <img
               className=" transition-all duration-100 hover:scale-[1.2] w-full "
@@ -100,6 +100,7 @@ export const OnePostCard = ({ posts, viewType, onToggleLike, priority = false }:
               <PriceTextsHorizontal
                 scriptPrice={posts.scriptPrice}
                 performPrice={posts.performancePrice}
+                showPerform={!isSmallMobile || posts.performance}
               />
             </div>
           ) : (

@@ -11,11 +11,12 @@ import { AllPostCard } from "@/components/post/PostList.js";
 import { useInView } from "react-intersection-observer";
 import { useToggleLike } from "@/hooks/useToggleLike";
 import useWindowDimensions from "@/hooks/useWindowDimensions";
-import { ScriptItem } from "@/api/user/postListApi";
+import type { ScriptItem } from "@/api/user/postListApi";
 import {
   fetchLikedPost,
   getLikedShortWorks,
   getLikedLongWorks,
+  getLikedContestWorks,
   type LikedScriptsResponse,
 } from "@/api/user/profile/likeApi";
 
@@ -33,10 +34,12 @@ const likedWorksCache: {
   all: LikedScriptsResponse | null;
   longPages: Map<number, ScriptItem[]>;
   shortPages: Map<number, ScriptItem[]>;
+  contest: ScriptItem[] | null;
 } = {
   all: null,
   longPages: new Map(),
   shortPages: new Map(),
+  contest: null,
 };
 
 const LikedWorksSkeleton = () => (
@@ -63,6 +66,7 @@ const LikedWorks = () => {
   const { userNickname } = useContext(AuthContext);
   const [longPlays, setLongPlays] = useState<ScriptItem[]>([]);
   const [shortPlays, setShortPlays] = useState<ScriptItem[]>([]);
+  const [contestPlays, setContestPlays] = useState<ScriptItem[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const activeStage = (searchParams.get("stage") as StageType) || "포도밭";
@@ -82,6 +86,7 @@ const LikedWorks = () => {
   const [postNum, setPostNum] = useState(4);
   const rawToggleLikeLong = useToggleLike(setLongPlays);
   const rawToggleLikeShort = useToggleLike(setShortPlays);
+  const rawToggleLikeContest = useToggleLike(setContestPlays);
 
   const accessToken = Cookies.get("accessToken");
 
@@ -109,6 +114,7 @@ const LikedWorks = () => {
       setIsLoading(true);
       setLongPlays([]);
       setShortPlays([]);
+      setContestPlays([]);
       setLongPlayPage(0);
       setShortPlayPage(0);
       setHasMoreLongPlays(true);
@@ -184,6 +190,12 @@ const LikedWorks = () => {
               new Map([...prev, ...shortData].map((post) => [post.id, post])).values()
             )
           );
+        } else if (activeCategory === "공모") {
+          const contestData = likedWorksCache.contest ?? (await getLikedContestWorks());
+          likedWorksCache.contest = contestData;
+          if (isCancelled) return;
+
+          setContestPlays(contestData);
         } else {
           const allData = likedWorksCache.all ?? (await fetchLikedPost());
           likedWorksCache.all = allData;
@@ -216,12 +228,14 @@ const LikedWorks = () => {
       likedWorksCache.all = null;
       likedWorksCache.longPages.clear();
       likedWorksCache.shortPages.clear();
+      likedWorksCache.contest = null;
       rawToggleFn(postId);
     };
   };
 
   const handleToggleLikeLong = makeToggleHandler(rawToggleLikeLong);
   const handleToggleLikeShort = makeToggleHandler(rawToggleLikeShort);
+  const handleToggleLikeContest = makeToggleHandler(rawToggleLikeContest);
 
   useEffect(() => {
     // 빈 useEffect로 스크롤 복원 차단 (라우팅된 후에도 위치 유지)
@@ -304,13 +318,11 @@ const LikedWorks = () => {
                 </div>
               ) : activeCategory === "장편" ? (
                 <>
-                  <div className="mb-[24px]">
-                    <p
-                      className={isSmallMobile ? "p-small-medium" : "h5-medium"}
-                    >
-                      장편극
-                    </p>
-                  </div>
+                  {!isSmallMobile && (
+                    <div className="mb-[24px]">
+                      <p className="h5-medium">장편극</p>
+                    </div>
+                  )}
 
                   <div
                     className={`transition-opacity duration-300 ${
@@ -342,15 +354,31 @@ const LikedWorks = () => {
                     ) : null}
                   </div>
                 </>
+              ) : activeCategory === "공모" ? (
+                <>
+                  {!isSmallMobile && (
+                    <div className="mb-[24px]">
+                      <p className="h5-medium">공모전 작품</p>
+                    </div>
+                  )}
+                  {contestPlays.length > 0 ? (
+                    <AllPostCard
+                      posts={contestPlays}
+                      viewType={viewType}
+                      colNum={colNum}
+                      onToggleLike={handleToggleLikeContest}
+                    />
+                  ) : (
+                    <p className="m-auto w-fit p-large-bold">좋아한 작품이 없습니다.</p>
+                  )}
+                </>
               ) : (
                 <>
-                  <div className="mb-[24px]">
-                    <p
-                      className={isSmallMobile ? "p-small-medium" : "h5-medium"}
-                    >
-                      단편극
-                    </p>
-                  </div>
+                  {!isSmallMobile && (
+                    <div className="mb-[24px]">
+                      <p className="h5-medium">단편극</p>
+                    </div>
+                  )}
                   <div
                     className={`transition-opacity duration-300 ${
                       isLoading

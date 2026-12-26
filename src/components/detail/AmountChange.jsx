@@ -24,7 +24,7 @@ const AmountChange = ({ purchasePerformAmount, setPurchasePerformAmount }) => {
           setPurchasePerformAmount(purchasePerformAmount - 1);
         }}
       ></img>
-      <p className={!isSmallMobile ? "p-large-medium" : "p-xs-medium"}>
+      <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
         {purchasePerformAmount}
       </p>
       <img

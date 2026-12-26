@@ -57,17 +57,17 @@ const PreviewSingle: React.FC<PreviewSingleProps> = ({
           loading={<PartialLoading />}
         >
           {numPages && (
-            <div className="pagination-container flex items-center gap-[10px]">
+            <div className="pagination-container flex items-center gap-[16px] max-[359px]:gap-[6px]">
               <button
                 onClick={goPrev}
                 disabled={currentPage <= 1}
-                className="arrow-btn disabled:opacity-0"
+                className="arrow-btn grid place-items-center size-[32px] border border-[var(--grey3)] rounded-full disabled:opacity-0"
               >
-                <img src={leftArrow} alt="Previous page" />
+                <img src={leftArrow} alt="Previous page" className="h-[14px]" />
               </button>
 
               <div
-                className="page-wrapper relative c-pointer"
+                className="page-wrapper relative c-pointer overflow-hidden border border-[var(--grey3)] rounded-[6px]"
                 onClick={() => {
                   if (!isOverlay) {
                     setSelectedPage(currentPage);
@@ -75,13 +75,18 @@ const PreviewSingle: React.FC<PreviewSingleProps> = ({
                 }}
               >
                 {!isOverlay ? (
-                  <Page
-                    pageNumber={currentPage}
-                    width={width}
-                    loading={<PartialLoading />}
-                    renderTextLayer={false}
-                    renderAnnotationLayer={false}
-                  />
+                  <>
+                    <Page
+                      pageNumber={currentPage}
+                      width={width}
+                      loading={<PartialLoading />}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                    />
+                    <span className="absolute left-1/2 bottom-[10px] -translate-x-1/2 p-xs-medium text-[var(--grey5)]">
+                      {currentPage}
+                    </span>
+                  </>
                 ) : (
                   <div className="relative">
                     <Page
@@ -93,11 +98,11 @@ const PreviewSingle: React.FC<PreviewSingleProps> = ({
                     />
                     <div
                       id="shadow-box"
-                      className="absolute top-[0] size-full bg-[#000] opacity-30 z-10"
+                      className="absolute top-[0] size-full bg-[#000] opacity-45 z-10"
                     />
                     <p
                       id="last-number"
-                      className="absolute inset-0 flex items-center justify-center p-large-regular text-[#fff] z-20"
+                      className="absolute inset-0 flex items-center justify-center h5-bold text-[#fff] z-20"
                     >
                       {remainingCount} +
                     </p>
@@ -113,9 +118,9 @@ const PreviewSingle: React.FC<PreviewSingleProps> = ({
               <button
                 onClick={goNext}
                 disabled={numPages !== null && currentPage >= numPages + 1}
-                className="arrow-btn disabled:opacity-0"
+                className="arrow-btn grid place-items-center size-[32px] border border-[var(--grey3)] rounded-full disabled:opacity-0"
               >
-                <img src={rightArrow} alt="Next page" />
+                <img src={rightArrow} alt="Next page" className="h-[14px]" />
               </button>
             </div>
           )}

@@ -14,6 +14,7 @@ import PartialLoading from "../../components/loading/PartialLoading";
 import InfoPopup from "../../components/popup/InfoPopup";
 import Select from "../../components/select/Select";
 import InfoItem from "@/components/detail/InfoItem";
+import DetailTabs from "@/components/detail/DetailTabs";
 import ReviewSummary from "@/components/detail/ReviewSummary";
 import LikeViewCount from "@/components/list/LikeViewCount";
 import { ContestWinnerBadge } from "@/components/post/ContestWinnerBadge";
@@ -158,7 +159,8 @@ const Detail = () => {
     const getDetail = async () => {
       if (!id) return;
       setIsLoading(true);
-      setReviews([]);
+      // 같은 작품의 정렬만 바꿀 때는 새 목록이 올 때까지 이전 후기를 남겨 둔다.
+      if (script?.id !== id) setReviews([]);
       setReviewPage(0);
 
       try {
@@ -211,6 +213,9 @@ const Detail = () => {
 
       setIsLoading(false);
       inflightRef.current.delete(key);
+
+      // 후기 정렬만 바꿀 때 작품 이미지를 다시 불러오면 화면 높이가 출렁인다.
+      if (script?.id === id) return;
 
       const { data: descriptionBlob } = await api.get(`/scripts/description`, {
         params: { script: id },
@@ -377,7 +382,8 @@ const Detail = () => {
     setNumPages(pdf.numPages);
   };
 
-  if (isLoading) {
+  // 모바일은 후기 정렬만 바꿔도 화면 전체가 로딩으로 바뀌어 스크롤을 잃지 않게 한다.
+  if (isLoading && !(isSmallMobile && script?.id === id)) {
     return <Loading />;
   }
 
@@ -443,8 +449,8 @@ const Detail = () => {
   };
 
   return (
-    <div className="detail flex flex-col items-center pb-[100px]">
-      <FloatingBtn style={{ bottom: "100px" }} />
+    <div className="detail flex flex-col items-center pb-[100px] max-[480px]:pb-0">
+      <FloatingBtn style={isSmallMobile ? undefined : { bottom: "100px" }} />
 
       <div className="w-full detail-wrap f-dir-column a-items-center">
         <div className="w-full content">
@@ -453,11 +459,12 @@ const Detail = () => {
               <img
                 src={script?.imagePath === "" ? defaultImg : script?.imagePath}
                 alt={script?.title}
-                className="object-contain w-full h-full thumbnail"
+                className="object-contain max-[480px]:object-cover w-full h-full thumbnail"
               />
               <ContestWinnerBadge scriptId={script?.id === id ? id : undefined} variant="detail" />
-              <div className="absolute right-[7px] bottom-[6px] sm:right-[14px] sm:bottom-[14px] md:right-[20px] md:bottom-[20px] lg:right-[30px] lg:bottom-[30px] transition-all duration-100 hover:scale-[1.2]">
+              <div className="absolute right-[7px] bottom-[6px] max-[480px]:right-[17px] max-[480px]:bottom-[17px] sm:right-[14px] sm:bottom-[14px] md:right-[20px] md:bottom-[20px] lg:right-[30px] lg:bottom-[30px] transition-all duration-100 hover:scale-[1.2]">
                 <button
+                  className="max-[480px]:grid max-[480px]:place-items-center max-[480px]:size-[48px] max-[480px]:rounded-full max-[480px]:bg-white/80 max-[480px]:shadow-[0_1px_4px_rgba(0,0,0,0.12)]"
                   onClick={() => {
                     if (script?.id) {
                       handleLikeClick(script.id);
@@ -502,7 +509,7 @@ const Detail = () => {
                     <h1
                       className={clsx(
                         "line-clamp-1 overflow-ellipsis",
-                        !isSmallMobile ? "h1-bold" : "p-large-bold"
+                        !isSmallMobile ? "h1-bold" : "h5-bold"
                       )}
                     >
                       {script?.title}
@@ -529,222 +536,231 @@ const Detail = () => {
                   <p
                     className={clsx(
                       "w-full",
-                      !isSmallMobile ? "p-medium-regular" : "p-small-medium"
+                      !isSmallMobile ? "p-medium-regular" : "p-small-regular"
                     )}
                   >
                     {script?.plot}
                   </p>
                 </div>
 
-                <hr id="detail-hr-2"></hr>
+                <div className="detail-price-box">
+                  <hr id="detail-hr-2"></hr>
 
-                <div className="detail-price">
-                  <div className="price">
-                    <img id="script" src={scriptImg} alt="script"></img>
-                    <p className="whitespace-nowrap" style={{ marginLeft: "0.2rem" }}>
-                      대본
-                    </p>
-                  </div>
-                  <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
-                    {formatPrice(script?.scriptPrice) === "0"
-                      ? "무료"
-                      : `${formatPrice(script?.scriptPrice)}원`}
-                  </p>
-                </div>
-
-                {script?.performance ? (
                   <div className="detail-price">
                     <div className="price">
-                      <img id="perform" src={performImg} alt="perform"></img>
-                      <p className="whitespace-nowrap">공연권</p>
+                      <img id="script" src={scriptImg} alt="script"></img>
+                      <p className="whitespace-nowrap" style={{ marginLeft: "0.2rem" }}>
+                        대본
+                      </p>
                     </div>
                     <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
-                      {formatPrice(script?.performancePrice) === "0"
+                      {formatPrice(script?.scriptPrice) === "0"
                         ? "무료"
-                        : `${formatPrice(script?.performancePrice)}원`}
+                        : `${formatPrice(script?.scriptPrice)}원`}
                     </p>
                   </div>
-                ) : null}
 
-                <div className="option-select ">
-                  <Select
-                    className="cursor-pointer"
-                    value={selectedOption}
-                    onChange={onChangeSelectOption}
-                  >
-                    <option value="">옵션 선택</option>
-
-                    {canPurchaseScript ? (
-                      <option value="script">대본</option>
-                    ) : null}
-
-                    {script?.performance && script?.buyOptions.includes("PERFORMANCE") ? (
-                      <option value="perform">공연권</option>
-                    ) : null}
-                  </Select>
-                </div>
-
-                <hr id="detail-hr-2"></hr>
-
-                {/* 누적된 항목이 하나라도 있으면 "수량 선택" 섹션 노출 */}
-                {isOptionSelected ? (
-                  <>
-                    <div className="select-amount-wrap a-items-center">
-                      <p
-                        className={clsx(
-                          "c-grey7",
-                          !isSmallMobile ? "p-large-bold" : "p-medium-bold"
-                        )}
-                      >
-                        수량 선택
-                      </p>
-
-                      <div className="j-content-start" id="info-wrap">
-                        <img
-                          className="c-pointer"
-                          id="info-btn"
-                          src={circleInfoBtn}
-                          alt="info"
-                          onClick={() => {
-                            setShowPopup(!showPopup);
-                          }}
-                        ></img>
-
-                        {showPopup ? (
-                          <InfoPopup
-                            message={
-                              // 공연권이 담겨있으면 공연권 안내 우선, 아니면 대본 안내
-                              performAmount > 0 ? DETAIL_PERFORM_TEXT : DETAIL_SCRIPT_TEXT
-                            }
-                            onClose={() => {
-                              setShowPopup(!showPopup);
-                            }}
-                            style={{
-                              padding: "11px",
-                              transform: "translate(35px, calc(-100% + 19px))",
-                            }}
-                            buttonId="info-btn"
-                            message2={
-                              // 둘 다 담겨있으면 두 번째 메시지로 공연권 안내 추가
-                              isPaidScriptSelected && performAmount > 0
-                                ? DETAIL_PERFORM_TEXT
-                                : undefined
-                            }
-                          />
-                        ) : null}
+                  {script?.performance ? (
+                    <div className="detail-price">
+                      <div className="price">
+                        <img id="perform" src={performImg} alt="perform"></img>
+                        <p className="whitespace-nowrap">공연권</p>
                       </div>
+                      <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
+                        {formatPrice(script?.performancePrice) === "0"
+                          ? "무료"
+                          : `${formatPrice(script?.performancePrice)}원`}
+                      </p>
                     </div>
+                  ) : null}
 
-                    <div id="detail-amount-wrap">
-                      {/* 대본 항목 */}
-                      {isPaidScriptSelected ? (
-                        <div
-                          className="relative flex items-center justify-between"
-                          id="detail-amount"
-                        >
-                          <div className="a-items-center" id="detail-amount-title">
-                            <img src={vector23} alt="ㄴ"></img>
-                            <img id="script" src={scriptImg} alt="script amount"></img>
-                            <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
-                              대본
-                            </p>
-                          </div>
+                  <div className="option-select ">
+                    <Select
+                      className="cursor-pointer"
+                      value={selectedOption}
+                      onChange={onChangeSelectOption}
+                    >
+                      <option value="">옵션 선택</option>
 
+                      {canPurchaseScript ? (
+                        <option value="script">대본</option>
+                      ) : null}
+
+                      {script?.performance && script?.buyOptions.includes("PERFORMANCE") ? (
+                        <option value="perform">공연권</option>
+                      ) : null}
+                    </Select>
+                  </div>
+
+                  <hr id="detail-hr-2"></hr>
+
+                  {/* 누적된 항목이 하나라도 있으면 "수량 선택" 섹션 노출 */}
+                  {isOptionSelected ? (
+                    <>
+                      {!isSmallMobile && (
+                        <div className="select-amount-wrap a-items-center">
                           <p
                             className={clsx(
-                              "amount-change absolute translate-x-[35px]",
-                              !isSmallMobile ? " p-large-medium" : " p-xs-medium"
+                              "c-grey7",
+                              !isSmallMobile ? "p-large-bold" : "p-medium-bold"
                             )}
                           >
-                            1
+                            수량 선택
                           </p>
 
-                          <div className="a-items-center" id="detail-amount-price">
-                            <div className="flex items-center price-wrapper">
-                              <p
-                                className="p-xs-medium sm:p-large-medium whitespace-nowrap"
-                                id="price"
-                              >
-                                {formatPrice(script?.scriptPrice)} 원
-                              </p>
-                              <img
-                                className="c-pointer"
-                                src={closeBtn}
-                                alt="X"
-                                onClick={() => {
-                                  setIsScriptSelected(false);
+                          <div className="j-content-start" id="info-wrap">
+                            <img
+                              className="c-pointer"
+                              id="info-btn"
+                              src={circleInfoBtn}
+                              alt="info"
+                              onClick={() => {
+                                setShowPopup(!showPopup);
+                              }}
+                            ></img>
+
+                            {showPopup ? (
+                              <InfoPopup
+                                message={
+                                  // 공연권이 담겨있으면 공연권 안내 우선, 아니면 대본 안내
+                                  performAmount > 0 ? DETAIL_PERFORM_TEXT : DETAIL_SCRIPT_TEXT
+                                }
+                                onClose={() => {
+                                  setShowPopup(!showPopup);
                                 }}
+                                style={{
+                                  padding: "11px",
+                                  transform: "translate(35px, calc(-100% + 19px))",
+                                }}
+                                buttonId="info-btn"
+                                message2={
+                                  // 둘 다 담겨있으면 두 번째 메시지로 공연권 안내 추가
+                                  isPaidScriptSelected && performAmount > 0
+                                    ? DETAIL_PERFORM_TEXT
+                                    : undefined
+                                }
                               />
-                            </div>
+                            ) : null}
                           </div>
                         </div>
-                      ) : null}
+                      )}
 
-                      {/* 둘 다 담겨있으면 구분선 */}
-                      {isPaidScriptSelected && performAmount > 0 ? (
-                        <hr id="detail-hr-3"></hr>
-                      ) : null}
-
-                      {/* 공연권 항목 */}
-                      {performAmount > 0 ? (
-                        <div
-                          className="relative flex items-center justify-between"
-                          id="detail-amount"
-                        >
-                          <div className="a-items-center" id="detail-amount-title">
-                            <img src={vector23} alt="ㄴ"></img>
-                            <img id="perform" src={performImg} alt="perform amount"></img>
-                            <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
-                              공연권
-                            </p>
-                          </div>
-
-                          <AmountChange
-                            purchasePerformAmount={performAmount}
-                            setPurchasePerformAmount={setPerformAmount}
-                          />
-
+                      <div id="detail-amount-wrap">
+                        {/* 대본 항목 */}
+                        {isPaidScriptSelected ? (
                           <div
-                            className="relative flex items-center text-center"
-                            id="detail-amount-price"
+                            className="relative flex items-center justify-between"
+                            id="detail-amount"
                           >
-                            <div className="flex items-center price-wrapper">
-                              <p
-                                className="p-xs-medium sm:p-large-medium whitespace-nowrap"
-                                id="price"
-                              >
-                                {formatPrice(performAmount * (script?.performancePrice ?? 0))} 원
+                            <div className="a-items-center" id="detail-amount-title">
+                              <img src={vector23} alt="ㄴ"></img>
+                              <img id="script" src={scriptImg} alt="script amount"></img>
+                              <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
+                                대본
                               </p>
-                              <img
-                                className="c-pointer"
-                                src={closeBtn}
-                                alt="X"
-                                onClick={() => {
-                                  setPerformAmount(0);
-                                }}
-                              />
+                            </div>
+
+                            <p
+                              className={clsx(
+                                "amount-change absolute translate-x-[35px] max-[480px]:translate-x-0",
+                                !isSmallMobile ? " p-large-medium" : " p-small-medium"
+                              )}
+                            >
+                              1
+                            </p>
+
+                            <div className="a-items-center" id="detail-amount-price">
+                              <div className="flex items-center price-wrapper">
+                                <p
+                                  className="p-xs-medium max-[480px]:text-[14px] sm:p-large-medium whitespace-nowrap"
+                                  id="price"
+                                >
+                                  {formatPrice(script?.scriptPrice)} 원
+                                </p>
+                                <img
+                                  className="c-pointer"
+                                  src={closeBtn}
+                                  alt="X"
+                                  onClick={() => {
+                                    setIsScriptSelected(false);
+                                  }}
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  </>
-                ) : null}
+                        ) : null}
 
-                {isOptionSelected ? <hr id="detail-hr-2"></hr> : null}
+                        {/* 둘 다 담겨있으면 구분선 */}
+                        {isPaidScriptSelected && performAmount > 0 ? (
+                          <hr id="detail-hr-3"></hr>
+                        ) : null}
 
-                <div className=" total-price j-content-between a-items-center">
-                  <p className={clsx("c-grey7", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}>
-                    총 금액
-                  </p>
-                  <div className="a-items-end" id="total-price-won">
-                    <h4 className={!isSmallMobile ? "h4-bold" : "h5-bold"}>{totalPrice}</h4>
-                    <p
-                      className={clsx("c-grey7", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}
-                    >
-                      원
+                        {/* 공연권 항목 */}
+                        {performAmount > 0 ? (
+                          <div
+                            className="relative flex items-center justify-between"
+                            id="detail-amount"
+                          >
+                            <div className="a-items-center" id="detail-amount-title">
+                              <img src={vector23} alt="ㄴ"></img>
+                              <img id="perform" src={performImg} alt="perform amount"></img>
+                              <p className={!isSmallMobile ? "p-large-medium" : "p-small-medium"}>
+                                공연권
+                              </p>
+                            </div>
+
+                            <AmountChange
+                              purchasePerformAmount={performAmount}
+                              setPurchasePerformAmount={setPerformAmount}
+                            />
+
+                            <div
+                              className="relative flex items-center text-center"
+                              id="detail-amount-price"
+                            >
+                              <div className="flex items-center price-wrapper">
+                                <p
+                                  className="p-xs-medium max-[480px]:text-[14px] sm:p-large-medium whitespace-nowrap"
+                                  id="price"
+                                >
+                                  {formatPrice(performAmount * (script?.performancePrice ?? 0))} 원
+                                </p>
+                                <img
+                                  className="c-pointer"
+                                  src={closeBtn}
+                                  alt="X"
+                                  onClick={() => {
+                                    setPerformAmount(0);
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {isSmallMobile && performAmount > 0 && (
+                        <p className="p-xs-regular text-[var(--grey5)]">{DETAIL_PERFORM_TEXT}</p>
+                      )}
+                    </>
+                  ) : null}
+
+                  {isOptionSelected ? <hr id="detail-hr-2"></hr> : null}
+
+                  <div className=" total-price j-content-between a-items-center">
+                    <p className={clsx("c-grey7", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}>
+                      총 금액
                     </p>
+                    <div className="a-items-end" id="total-price-won">
+                      <h4 className={!isSmallMobile ? "h4-bold" : "h5-bold"}>{totalPrice}</h4>
+                      <p
+                        className={clsx("c-grey7", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}
+                      >
+                        원
+                      </p>
+                    </div>
                   </div>
+
                 </div>
 
                 <div className="detail-btn-wrap" ref={detailBtnWrapRef}>
@@ -766,11 +782,17 @@ const Detail = () => {
           </div>
         </div>
 
-        <div className="w-full detail-description" ref={pdfContainerRef}>
+        {isSmallMobile && (
+          <DetailTabs
+            reviewCount={parseReviewCount(script?.reviewStatistics?.totalReviewCount ?? 0)}
+          />
+        )}
+
+        <div id="detail-intro" className="w-full detail-description" ref={pdfContainerRef}>
           <hr></hr>
-          <div className="flex flex-col pl-[20px] gap-[19px]">
+          <div className="flex flex-col pl-[20px] max-[480px]:pl-0 gap-[19px] max-[480px]:gap-[12px]">
             <h2 className={!isSmallMobile ? "p-large-bold" : "p-medium-bold"}>개요</h2>
-            <div className="flex flex-col gap-[18px]">
+            <div className="flex flex-col gap-[18px] max-[480px]:gap-[10px] max-[480px]:p-[16px] max-[480px]:rounded-[14px] max-[480px]:bg-[#faf9fc]">
               <InfoItem
                 label="등장인물"
                 value={[
@@ -779,7 +801,7 @@ const Detail = () => {
                   (script?.female ?? 0) > 0 ? `여자 ${script?.female}명` : null,
                 ]
                   .filter(Boolean)
-                  .join(" / ")}
+                  .join(" / ") || (isSmallMobile ? "-" : "")}
               />
               <InfoItem label="공연 시간" value={`약 ${script?.runningTime}분`} />
             </div>
@@ -787,16 +809,16 @@ const Detail = () => {
 
           <div className="w-full script-intention">
             <hr></hr>
-            <div className="flex flex-col pl-[20px] gap-[19px]">
+            <div className="flex flex-col pl-[20px] max-[480px]:pl-0 gap-[19px] max-[480px]:gap-[12px]">
               <h2 className={!isSmallMobile ? "p-large-bold" : "p-medium-bold"}>작가 의도</h2>
-              <p className={!isSmallMobile ? "p-medium-regular" : "p-12-400"}>
+              <p className={!isSmallMobile ? "p-medium-regular" : "p-small-regular"}>
                 {script?.intention}
               </p>
             </div>
           </div>
 
           <hr></hr>
-          <div className="mb-[40px]">
+          <div className="mb-[40px] max-[480px]:mb-0">
             <p
               className={clsx("w-fit", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}
               id="preview-title"
@@ -811,7 +833,8 @@ const Detail = () => {
 
           <hr></hr>
 
-          <div className=" j-content-center">
+          {isSmallMobile && description && <h2 className="mb-[12px] p-medium-bold">작품 이미지</h2>}
+          <div className="description-pdf j-content-center">
             {/* PDF 삽입 */}
             {description ? (
               <Document
@@ -823,7 +846,11 @@ const Detail = () => {
                   <Page
                     key={index}
                     pageNumber={index + 1}
-                    width={width > 1280 ? 1000 : width > 768 ? 700 : 400}
+                    width={
+                      width > 1280 ? 1000 : width > 768 ? 700 : !isSmallMobile ? 400 : width - 32
+                    }
+                    renderTextLayer={!isSmallMobile}
+                    renderAnnotationLayer={!isSmallMobile}
                   />
                 ))}
               </Document>
@@ -831,9 +858,14 @@ const Detail = () => {
           </div>
         </div>
 
-        <section className="w-full">
-          <section className="mt-[24px] mb-[16px] w-full">
-            <p className="ml-[20px] w-full p-large-bold">
+        <section id="detail-review" className="w-full">
+          <section className="mt-[24px] mb-[16px] w-full max-[480px]:flex max-[480px]:items-center max-[480px]:mt-[20px]">
+            <p
+              className={clsx(
+                "ml-[20px] w-full max-[480px]:ml-0",
+                !isSmallMobile ? "p-large-bold" : "p-medium-bold"
+              )}
+            >
               후기 ({parseReviewCount(script?.reviewStatistics?.totalReviewCount ?? 0)})
             </p>
             <div className="flex justify-end w-full">{renderReviewWriteButton()}</div>
@@ -841,9 +873,9 @@ const Detail = () => {
 
           <ReviewSummary stats={script?.reviewStatistics!} />
 
-          <section className="mt-[50px] w-full">
+          <section className="mt-[50px] max-[480px]:mt-[20px] w-full">
             <div className="flex justify-between w-full mb-[8px] relative">
-              <p className={clsx("ml-[20px]", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}>
+              <p className={clsx("ml-[20px] max-[480px]:ml-0", !isSmallMobile ? "p-large-bold" : "p-medium-bold")}>
                 전체 후기
               </p>
 
@@ -893,7 +925,7 @@ const Detail = () => {
               ))
             ) : (
               <div className="flex flex-col w-full">
-                <hr className="m-[0px] mb-[74px] w-full bg-[#9E9E9E]" />
+                <hr className="m-[0px] mb-[74px] max-[480px]:mb-[40px] w-full bg-[#9E9E9E]" />
                 <p className="text-center p-large-bold">작품의 후기를 남겨주세요.</p>
                 <div className="mt-[25px] flex justify-center w-full">
                   {renderReviewWriteButton()}

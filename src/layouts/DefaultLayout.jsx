@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import Footer from "../pages/Footer";
 import MainNav from "../pages/MainNav";
+import BottomTabBar from "@/components/navBar/BottomTabBar";
 
 import "./DefaultLayout.css";
 
@@ -19,6 +20,7 @@ const DefaultLayout = () => {
       <MainNav />
       <Outlet />
       <Footer />
+      <BottomTabBar />
     </div>
   );
 };

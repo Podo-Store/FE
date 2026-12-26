@@ -21,7 +21,8 @@
 
   transition: background-color 0.125s ease;
   @include r.media-small-mobile {
-    right: 25px;
+    right: 16px;
+    bottom: calc(var(--bottom-tab-bar-height) + 16px);
   }
 }
 

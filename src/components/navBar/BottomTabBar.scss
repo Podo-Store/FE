@@ -1,0 +1,35 @@
+:root {
+  // 아이폰 홈 바 영역까지 포함한 높이
+  --bottom-tab-bar-height: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+// 고정된 탭바가 푸터를 가리지 않도록 같은 높이만큼 자리를 차지한다.
+.bottom-tab-bar {
+  height: var(--bottom-tab-bar-height);
+}
+
+.bottom-tab-bar nav {
+  display: flex;
+
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+
+  padding: 9px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  height: var(--bottom-tab-bar-height);
+  box-sizing: border-box;
+
+  background-color: #fff;
+  border-top: 1px solid var(--grey3);
+}
+
+.bottom-tab-bar button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}

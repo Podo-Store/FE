@@ -139,9 +139,11 @@ function App() {
           <Route
             path="view/:id"
             element={
-              <Suspense fallback={<Loading />}>
-                <PostView />
-              </Suspense>
+              <ProtectedRoute>
+                <Suspense fallback={<Loading />}>
+                  <PostView />
+                </Suspense>
+              </ProtectedRoute>
             }
           />
           <Route path="review/:id" element={<ReviewWrite />} />

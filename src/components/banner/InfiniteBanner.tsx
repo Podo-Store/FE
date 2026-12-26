@@ -99,6 +99,7 @@ const InfiniteBanner = ({
   const [fakeIndex, setFakeIndex] = useState(1);
   const [isTransitioning, setIsTransitioning] = useState(true);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const touchStartXRef = useRef(0);
 
   const moveToIndex = (index: number) => {
     if (index < 0 || index >= clonedBannerImages.length) return;
@@ -146,6 +147,13 @@ const InfiniteBanner = ({
     startAutoSlide();
   };
 
+  // 모바일은 화살표 대신 좌우로 밀어서 넘긴다
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const movedX = e.changedTouches[0].clientX - touchStartXRef.current;
+    if (movedX > 40) handlePrev();
+    else if (movedX < -40) handleNext();
+  };
+
   useEffect(() => {
     startAutoSlide();
     return () => {
@@ -155,7 +163,7 @@ const InfiniteBanner = ({
 
   return (
     <div className="items-center justify-center w-full h-fit relative mb-[0px] bg-img-div">
-      <div className="relative flex w-full h-full overflow-hidden shrink-0 rounded-[50px]">
+      <div className="banner-viewport relative flex w-full h-full overflow-hidden shrink-0 rounded-[50px]">
         <div
           className="flex h-full will-change-transform"
           style={{
@@ -164,12 +172,21 @@ const InfiniteBanner = ({
             width: `${clonedBannerImages.length * 100}%`,
           }}
           onTransitionEnd={handleTransitionEnd}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={handleTouchEnd}
         >
           {clonedBannerImages.map((banner, idx) => {
             const img = banner.image;
             const isResponsive = typeof img !== "string";
             return (
-              <div className="flex-none w-full h-full" key={idx}>
+              <div
+                className={`banner-slide flex-none w-full h-full ${
+                  idx === fakeIndex ? "" : "max-[480px]:opacity-50"
+                }`}
+                key={idx}
+              >
                 <a
                   href={banner.link}
                   target="_blank"
@@ -184,11 +201,13 @@ const InfiniteBanner = ({
                       {img.lg && <source media="(min-width: 1280px)" srcSet={img.lg} />}
                       {/* 태블릿(≥768px) */}
                       {img.md && <source media="(min-width: 768px)" srcSet={img.md} />}
+                      {/* 모바일(≤479px)은 가장 작은 이미지 */}
+                      {img.md && <source media="(max-width: 479px)" srcSet={img.md} />}
                       {/* 최종 폴백(모바일) */}
                       <img
                         src={img.default}
                         alt=""
-                        className="w-full h-full object-contain rounded-[50px]"
+                        className="w-full h-full object-contain rounded-[50px] max-[480px]:rounded-[12px]"
                         loading="lazy"
                         decoding="async"
                       />
@@ -197,7 +216,7 @@ const InfiniteBanner = ({
                     <img
                       src={img}
                       alt=""
-                      className="w-full h-full object-contain rounded-[50px]"
+                      className="w-full h-full object-contain rounded-[50px] max-[480px]:rounded-[12px]"
                       loading="lazy"
                       decoding="async"
                     />
@@ -211,20 +230,23 @@ const InfiniteBanner = ({
 
       {/* 좌우 이동 버튼 */}
       <img
-        className="absolute top-1/2 left-[-25px] w-[50px] h-[42px] translate-y-[-50%] z-10 cursor-pointer"
+        className="banner-arrow absolute top-1/2 left-[-25px] w-[50px] h-[42px] translate-y-[-50%] z-10 cursor-pointer"
         src={leftBtn}
         alt="이전 배너"
         onClick={handlePrev}
       />
       <img
-        className="absolute top-1/2 right-[-25px] w-[50px] h-[42px] translate-y-[-50%] cursor-pointer"
+        className="banner-arrow absolute top-1/2 right-[-25px] w-[50px] h-[42px] translate-y-[-50%] cursor-pointer"
         src={rightBtn}
         alt="다음 배너"
         onClick={handleNext}
       />
 
       {/* 인디케이터 */}
-      <div className="flex absolute bottom-[10px] left-[50%] translate-x-[-50%] gap-[8px]">
+      <span className="banner-count p-xs-bold">
+        {((fakeIndex - 1 + realBannerCount) % realBannerCount) + 1} / {realBannerCount}
+      </span>
+      <div className="banner-dots flex absolute bottom-[10px] left-[50%] translate-x-[-50%] gap-[8px]">
         {banners.map((_, idx) => (
           <span
             key={idx}

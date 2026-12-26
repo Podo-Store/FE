@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { Document as PdfDocument, Page, pdfjs } from "react-pdf";
 
+import { authApi } from "@/api/api";
 import { getPostView } from "@/api/user/postListApi";
 import { getLikeStatus } from "@/api/user/profile/likeApi";
 
@@ -25,7 +26,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/$
 const PostView: React.FC = () => {
   const location = useLocation();
   const { id } = useParams<string>();
-  const { script } = location.state;
+  // 주소로 바로 들어오면 상세 화면이 넘겨주는 작품 정보가 없어 따로 조회한다.
+  const [script, setScript] = useState<{ title: string; writer: string } | undefined>(
+    location.state?.script
+  );
 
   const navigate = useNavigate();
   const accessToken = Cookies.get("accessToken");
@@ -74,6 +78,15 @@ const PostView: React.FC = () => {
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
   };
+
+  useEffect(() => {
+    if (script || !id) return;
+
+    authApi
+      .get("/scripts/detail", { params: { script: id, sortType: "LIKE_COUNT", page: 0 } })
+      .then(({ data }) => setScript({ title: data.title, writer: data.writer }))
+      .catch((error) => console.error("작품 정보를 불러오지 못했습니다.", error));
+  }, [id, script]);
 
   useEffect(() => {
     const fetchLikeStatus = async () => {
@@ -320,9 +333,9 @@ const PostView: React.FC = () => {
 
           <HeaderWithBack
             backUrl={id ? `/detail/${id}` : "/"}
-            headerTitle={script.title}
+            headerTitle={script?.title ?? ""}
             headerFont={`${isSmallMobile ? "h5-bold" : "h1-bold"}`}
-            subtitle={script.writer}
+            subtitle={script?.writer ?? ""}
             subFont={`${isSmallMobile ? "p-large-bold" : "h3-bold"}`}
             className={`${
               isSmallMobile ? "mb-[20px] mt-[25px]  " : "mb-[23px] mt-[37px] "

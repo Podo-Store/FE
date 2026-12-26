@@ -908,6 +908,8 @@ const Detail = () => {
             currentPage={reviewPage + 1}
             totalPages={Math.ceil((script?.reviewStatistics?.totalReviewCount ?? 5) / 5) ?? 1}
             onPageChange={(page) => {
+              // 첫 페이지는 상세 응답에 들어 있어 따로 조회하지 않는다.
+              if (page === 1) setReviews(script?.reviews ?? []);
               setReviewPage(page - 1);
             }}
           />

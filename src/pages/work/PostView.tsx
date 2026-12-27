@@ -434,7 +434,10 @@ const PostView: React.FC = () => {
               {isMoreBtn ? (
                 <div
                   className={`absolute z-10 flex bg-[var(--white)] border border-[var(--grey3)] w-fit  rounded-[5px] items-center gap-[10px] px-[7px] py-[7px] transition-transform duration-100 ease-linear ${
-                    isSmallMobile ? "left-[10px] bottom-[calc(100%_+_8px)]" : "left-[30px]"
+                    isSmallMobile
+                      ? // 레이어를 나누지 않으면 iOS Safari가 확대 비율 숫자를 다시 그리지 않는다
+                        "left-[10px] bottom-[calc(100%_+_8px)] will-change-transform"
+                      : "left-[30px]"
                   }`}
                   style={{ pointerEvents: "auto" }}
                 >

@@ -13,13 +13,13 @@ const InfoItem = ({ label, value }: InfoItemProps) => {
 
   return (
     <div className="info-item flex items-center">
-      <img src={purpleCheckIcon} alt="보라색 체크" />
+      {!isSmallMobile && <img src={purpleCheckIcon} alt="보라색 체크" />}
       <div className="info-item-content flex items-center">
-        <span className={!isSmallMobile ? "p-large-bold" : "p-12-bold"}>
+        <span className={!isSmallMobile ? "p-large-bold" : "p-12-bold w-[64px] shrink-0"}>
           {label}
         </span>
-        <img src={stickIcon} alt="구분선" />
-        <span className={!isSmallMobile ? "p-large-regular" : "p-12-400"}>
+        {!isSmallMobile && <img src={stickIcon} alt="구분선" />}
+        <span className={!isSmallMobile ? "p-large-regular" : "p-12-medium"}>
           {value}
         </span>
       </div>

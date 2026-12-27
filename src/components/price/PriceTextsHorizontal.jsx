@@ -1,11 +1,11 @@
 import "./PriceTextsHorizontal.css";
 import PriceText from "./PriceText";
 
-const PriceTextsHorizontal = ({ scriptPrice, performPrice }) => {
+const PriceTextsHorizontal = ({ scriptPrice, performPrice, showPerform = true }) => {
   return (
     <div className="price-texts-horizontal">
       <PriceText type="script" value={scriptPrice}></PriceText>
-      <PriceText type="perform" value={performPrice}></PriceText>
+      {showPerform && <PriceText type="perform" value={performPrice}></PriceText>}
     </div>
   );
 };

@@ -16,7 +16,46 @@
   height: 138px;
 
   @include r.media-small-mobile {
-    width: 235px;
-    aspect-ratio: 235 / 126;
+    width: calc(100% - 90px);
+    height: auto;
+    border-radius: 14px;
+  }
+}
+
+// 모바일: 뒤로가기 화살표와 제목·작가를 한 줄에 둔다
+.postView .headerWithBack {
+  @include r.media-small-mobile {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 16px;
+    width: 100%;
+    height: 74px;
+    box-sizing: border-box;
+
+    border-top: 1px solid var(--grey3);
+    border-bottom: 1px solid var(--grey3);
+
+    h6 {
+      display: none;
+    }
+
+    > div:first-child {
+      flex-shrink: 0;
+      padding: 14px 7px;
+    }
+
+    > div:last-child {
+      gap: 0;
+      min-width: 0;
+    }
+
+    h1,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }

@@ -37,17 +37,17 @@ const ReviewPagination = ({
   };
 
   return (
-    <div className="flex justify-center items-center gap-[20px]">
+    <div className="flex justify-center items-center gap-[20px] max-[480px]:gap-[14px]">
       <button onClick={handlePrevGroup} disabled={startPage === 1}>
-        <img src={startPage === 1 ? leftDisabledIcon : leftIcon} alt="이전" />
+        <img src={startPage === 1 ? leftDisabledIcon : leftIcon} alt="이전" className="max-[480px]:h-[12px]" />
       </button>
 
-      <div className="flex items-center gap-[30px]">
+      <div className="flex items-center gap-[30px] max-[480px]:gap-[4px]">
         {pageNumbers.map((p) => (
           <button
             key={p}
             onClick={() => onPageChange(p)}
-            className={clsx("p-medium-medium", {
+            className={clsx("p-medium-medium max-[480px]:size-[32px] max-[480px]:text-[12px]", {
               "text-[#BABABA]": p !== currentPage,
             })}
           >
@@ -60,6 +60,7 @@ const ReviewPagination = ({
         <img
           src={endPage === totalPages ? rightDisabledIcon : rightIcon}
           alt="다음"
+          className="max-[480px]:h-[12px]"
         />
       </button>
     </div>

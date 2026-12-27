@@ -12,6 +12,11 @@
   // @include r.media-mobile {
   //   display: none;
   // }
+  @include r.media-small-mobile {
+    height: auto;
+    background-color: #faf9fc;
+    border-top: 1px solid var(--grey3);
+  }
 }
 
 .footer * {
@@ -39,8 +44,9 @@
     margin-top: 43px;
   }
   @include r.media-small-mobile {
-    width: 100vw;
-    padding-left: 38px;
+    width: 100%;
+    margin: 0;
+    padding: 25px 16px 32px;
   }
 }
 
@@ -56,6 +62,11 @@
 .footer .footer-upper img {
   width: 9.625rem;
   height: 3.1885rem;
+
+  @include r.media-small-mobile {
+    width: 70px;
+    height: 18px;
+  }
 }
 
 .footer .footer-upper p {
@@ -66,6 +77,12 @@
   font-weight: 400;
   font-size: 10px;
   line-height: 20px;
+
+  @include r.media-small-mobile {
+    font-size: 12px;
+    color: var(--grey5);
+    word-break: keep-all;
+  }
 }
 
 .footer .footer-lower {
@@ -83,10 +100,25 @@
 
     margin-top: 1.57px;
   }
+  @include r.media-small-mobile {
+    gap: 28px;
+    margin-top: 8px;
+  }
 }
 
 .footer .footer-lower .business-info p {
   margin: 0;
+}
+
+.footer .footer-lower .business-info {
+  @include r.media-small-mobile {
+    display: flex;
+    flex-direction: column;
+
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--grey5);
+  }
 }
 
 .footer hr {
@@ -110,6 +142,11 @@
     width: 100%;
     height: 1px;
   }
+  @include r.media-small-mobile {
+    margin: 9px 0;
+    border: none;
+    background-color: var(--grey3);
+  }
 }
 
 .footer .sitemap {
@@ -124,6 +161,12 @@
   & {
     margin-right: 2.5vw;
     transform: translateY(-2.13vh);
+  }
+  @include r.media-small-mobile {
+    flex-direction: column;
+    gap: 8px;
+    margin-right: 0;
+    transform: none;
   }
 }
 
@@ -140,6 +183,13 @@
   & {
     height: fit-content;
   }
+  @include r.media-small-mobile {
+    display: flex;
+
+    hr {
+      display: none;
+    }
+  }
 }
 
 .footer .sitemap #right.sitemap-section {
@@ -149,6 +199,9 @@
     margin-left: 16.5px;
 
     width: 100%;
+  }
+  @include r.media-small-mobile {
+    margin-left: 0;
   }
 }
 
@@ -167,6 +220,15 @@
   justify-content: center;
 
   gap: 17px;
+
+  @include r.media-small-mobile {
+    gap: 8px;
+
+    li {
+      padding: 2px 0;
+      font-weight: 400;
+    }
+  }
 }
 
 .footer .sitemap ul#question {
@@ -177,6 +239,15 @@
   @include r.media-mobile {
     flex-direction: row;
     gap: 55px;
+  }
+  @include r.media-small-mobile {
+    flex-direction: column;
+    gap: 8px;
+
+    li {
+      padding: 2px 0;
+      text-align: left;
+    }
   }
 }
 
@@ -191,7 +262,7 @@
   }
   @include r.media-small-mobile {
     flex-direction: column;
-    gap: 15px;
+    gap: 8px;
   }
 }
 

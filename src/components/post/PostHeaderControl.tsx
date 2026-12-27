@@ -48,7 +48,7 @@ const PostHeaderControl: React.FC<PostHeaderControlProps> = ({
   stageBelt = false,
 }) => {
   return (
-    <div className="mb-[35px]">
+    <div className="post-header-control mb-[35px]">
       {/*----- 스테이지 메뉴 -----*/}
       <div className="relative ">
         <StageTab activeStage={activeStage} setActiveStage={setActiveStage} stageIcon={stageIcon} />
@@ -62,7 +62,7 @@ const PostHeaderControl: React.FC<PostHeaderControlProps> = ({
           activeStoryLength={activeStoryLength}
           setActiveStoryLength={setActiveStoryLength}
         />
-        <div className="flex items-center flex-row gap-[10px] h-full mr-[20px] mt-1 ">
+        <div className="flex items-center flex-row gap-[10px] h-full mr-[20px] mt-1 post-header-tools">
           {/* 정렬 */}
           {isSorted ? <SortDropdown selected={sortType} onChange={setSortType} /> : <></>}
           {/*----- 보기방식 -----*/}

@@ -10,43 +10,41 @@ import { LIKE } from "@/constants/alertTexts";
  */
 
 export const useToggleLike = (
-  setState: React.Dispatch<React.SetStateAction<ScriptItem[]>>
+  setState: React.Dispatch<React.SetStateAction<ScriptItem[]>>,
+  optimistic = false
 ) => {
   const navigate = useNavigate();
   const handleToggleLike = useCallback(
     async (postId: string) => {
+      const togglePost = (prev: ScriptItem[]) =>
+        prev.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                like: !post.like,
+                likeCount: post.likeCount + (post.like ? -1 : 1),
+              }
+            : post
+        );
+
+      if (optimistic) setState(togglePost);
       try {
         await toggleLikeScript(postId);
-
-        setState((prev) =>
-          prev.map((post) =>
-            post.id === postId
-              ? {
-                  ...post,
-                  like: !post.like,
-                  likeCount: post.like
-                    ? post.likeCount - 1 // 이미 좋아요였다면 감소
-                    : post.likeCount + 1, // 좋아요가 아니었다면 증가
-                }
-              : post
-          )
-        );
+        if (!optimistic) setState(togglePost);
       } catch (error) {
+        if (optimistic) setState(togglePost);
         console.error("좋아요 처리 실패:", error);
         alert(LIKE);
         navigate("/signin");
       }
     },
-    [setState]
+    [setState, optimistic, navigate]
   );
 
   return handleToggleLike;
 };
 
-export const useSingleToggleLike = (
-  onSuccess?: () => void,
-  onFail?: () => void
-) => {
+export const useSingleToggleLike = (onSuccess?: () => void, onFail?: () => void) => {
   const navigate = useNavigate();
   const handleToggleLike = useCallback(
     async (postId: string) => {

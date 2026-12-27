@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import Footer from "../pages/Footer";
 import AuthorNav from "../pages/AuthorNav";
+import BottomTabBar from "@/components/navBar/BottomTabBar";
 
 import "./DefaultLayout.css";
 
@@ -18,6 +19,7 @@ const AuthorLayout = () => {
       <AuthorNav />
       <Outlet />
       <Footer />
+      <BottomTabBar />
     </div>
   );
 };

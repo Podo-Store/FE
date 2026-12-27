@@ -6,7 +6,10 @@ import { useInView } from "react-intersection-observer";
 import { YearTabs } from "@/components/tab/YearTabs";
 import newsThumbnail from "@/assets/image/company/news_thumbnail.png";
 import CompanyNav from "../CompanyNav";
+import MainNav from "../MainNav";
 import Footer from "../Footer";
+import BottomTabBar from "@/components/navBar/BottomTabBar";
+import useWindowDimensions from "@/hooks/useWindowDimensions";
 
 const timelineData = [
   {
@@ -106,6 +109,7 @@ const getEventProgress = (yearIndex: number, eventIndex: number, eventCount: num
 };
 
 const CompanyProfile = () => {
+  const { isSmallMobile } = useWindowDimensions().widthConditions;
   const { data, isLoading, isError, error, refetch, isFetching } = useUserStatistics();
 
   const [activeYear, setActiveYear] = useState<number>(years[0]); // 2025부터 시작
@@ -155,7 +159,7 @@ const CompanyProfile = () => {
 
   return (
     <div className="w-full min-h-screen">
-      <CompanyNav />
+      {isSmallMobile ? <MainNav /> : <CompanyNav />}
       <div className="overflow-hidden bg-[#1A1004] pb-[300px]">
         {/* 배너 */}
         <div className="relative w-full h-screen max-h-[552px] sm:max-h-[830px] md:max-h-[1080px] overflow-hidden">
@@ -397,6 +401,7 @@ const CompanyProfile = () => {
         </div>
       </div>
       <Footer />
+      <BottomTabBar />
     </div>
   );
 };

@@ -92,7 +92,7 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({ stats }) => {
   // 특징별 데이터: 수직 바 차트용
   const featureData = [
     { name: "캐릭터가\n매력적이에요", value: characterPercent },
-    { name: "관계성이\n훌륭해요", value: relationPercent },
+    { name: isSmallMobile ? "관계성이\n탄탄해요" : "관계성이\n훌륭해요", value: relationPercent },
     { name: "스토리가\n좋아요", value: storyPercent },
   ];
 
@@ -146,6 +146,71 @@ const ReviewSummary: React.FC<ReviewSummaryProps> = ({ stats }) => {
       </text>
     );
   };
+
+  // 모바일은 차트 대신 막대와 숫자로 간단히 보여준다
+  if (isSmallMobile) {
+    return (
+      <div className="p-[20px] border border-[var(--grey3)] rounded-[14px]">
+        <div className="flex items-center gap-[20px]">
+          <div className="flex flex-col items-center gap-[6px]">
+            <p className="whitespace-nowrap p-small-medium text-[var(--grey5)]">
+              <strong className="text-[32px] leading-[40px] text-black">
+                {reviewAverageRating.toFixed(1)}
+              </strong>{" "}
+              / 5
+            </p>
+            <div className="flex">
+              {starIcons.map((icon, index) => (
+                <img key={index} src={icon} alt="" className="size-[14px]" />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col flex-1 gap-[6px]">
+            {distributionData.map(({ name, value }) => (
+              <div key={name} className="flex items-center gap-[8px] p-xs-medium">
+                <span>{name}점</span>
+                <span className="flex-1 h-[6px] overflow-hidden rounded-[3px] bg-[#f0edf5]">
+                  <span
+                    className="block h-full rounded-[3px] bg-[var(--purple4)]"
+                    style={{ width: `${value}%` }}
+                  />
+                </span>
+                <span className="w-[34px] text-right">{Number(value.toFixed(1))}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <hr className="my-[20px] border-0 border-t border-[var(--grey3)]" />
+
+        <p className="mb-[10px] p-12-bold text-[var(--grey7)]">이 작품은 특히</p>
+        {totalReviewCount > 0 ? (
+          <div className="flex gap-[8px]">
+            {featureDataWithFull.map(({ name, value, isMax }) => (
+              <div
+                key={name}
+                className="flex flex-col flex-1 items-center gap-[4px] px-[6px] py-[12px] rounded-[10px] bg-[#faf9fc]"
+              >
+                <span
+                  className={clsx(
+                    "whitespace-nowrap text-[8px] leading-[12px] text-[var(--grey7)]",
+                    isMax ? "font-bold" : "font-medium"
+                  )}
+                >
+                  {name}
+                </span>
+                <span className={isMax ? "p-small-bold text-[var(--purple4)]" : "p-small-medium"}>
+                  {Number(value.toFixed(1))}%
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="p-12-400 text-[var(--grey5)]">등록된 후기가 없어요.</p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="review-summary flex relative bg-white border-[3px] border-[#E2E2E2] rounded-[9px] ">

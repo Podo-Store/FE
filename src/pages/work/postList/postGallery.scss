@@ -19,3 +19,122 @@
     width: 100%;
   }
 }
+
+// 모바일 홈(화면설계서 v2.7.0). 같은 컴포넌트를 쓰는 '좋아한 작품' 화면은 그대로 둔다.
+@include r.media-small-mobile {
+  // 배너는 480~767px에서 숨기지만 모바일 홈에서는 보여준다
+  .post-gallery .bg-img-div {
+    display: flex;
+  }
+
+  // 스크롤하면 로고 헤더(48px) 바로 아래에 고정
+  .post-gallery .post-header-control {
+    position: sticky;
+    top: 48px;
+    z-index: 20;
+
+    margin-bottom: 20px;
+
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--grey3);
+  }
+
+  .post-gallery .post-header-tools {
+    margin: 0 16px 0 0;
+  }
+
+  // 단계·유형 탭
+  .post-gallery .stage-tab,
+  .post-gallery .story-length {
+    gap: 18px;
+    margin: 0 !important;
+    padding: 0 16px !important;
+  }
+
+  .post-gallery .stage-tab .stage-tab-li {
+    gap: 3px;
+    padding: 0;
+    height: 41px;
+
+    &[aria-selected="true"] {
+      color: var(--purple4);
+    }
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  .post-gallery .stage-tab .stage-tab-indicator {
+    height: 2px;
+  }
+
+  .post-gallery .story-length li {
+    padding: 11px 0;
+    line-height: 20px;
+  }
+
+  // 정렬
+  .post-gallery .sort-drop-down .sort-drop-down-button {
+    gap: 2px;
+    padding: 8px 0;
+  }
+
+  .post-gallery .sort-drop-down .sort-drop-down-menu {
+    right: 0;
+    gap: 8px;
+
+    margin-top: 0;
+    padding: 10px 0;
+    width: 72px;
+
+    border-radius: 8px;
+  }
+
+  // 작품 카드: 화면 폭에 맞춘 2열
+  .post-gallery .grid:has(> div > .one-post-card) {
+    gap: 16px 10px !important;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  .post-gallery .one-post-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .post-gallery .one-post-card .card-thumbnail {
+    border-radius: 14px;
+
+    > img {
+      object-fit: cover;
+    }
+  }
+
+  .post-gallery .one-post-card .card-like {
+    right: 7px;
+    bottom: 7px;
+
+    width: 34px;
+
+    button {
+      display: grid;
+      place-items: center;
+
+      width: 100%;
+      height: 100%;
+
+      background-color: rgba(255, 255, 255, 0.82);
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    img {
+      width: 20px;
+    }
+  }
+}

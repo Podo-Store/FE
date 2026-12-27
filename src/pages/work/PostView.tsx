@@ -237,11 +237,18 @@ const PostView: React.FC = () => {
           if (!isNaN(pageNum)) setCurrentPage(pageNum);
         }
       },
-      {
-        root: null,
-        rootMargin: "0px",
-        threshold: 0.6, // 화면에 60% 이상 보이면 그 페이지로 간주
-      }
+      isSmallMobile
+        ? {
+            // 확대하면 페이지가 화면보다 커져 60%를 채울 수 없으니, 화면 가운데에 걸친 페이지로 본다
+            root: null,
+            rootMargin: "-50% 0px -50% 0px",
+            threshold: 0,
+          }
+        : {
+            root: null,
+            rootMargin: "0px",
+            threshold: 0.6, // 화면에 60% 이상 보이면 그 페이지로 간주
+          }
     );
 
     const timeoutId = setTimeout(() => {
@@ -253,7 +260,7 @@ const PostView: React.FC = () => {
       clearTimeout(timeoutId);
       observer.disconnect();
     };
-  }, [numPages, pdfBlobUrl]);
+  }, [numPages, pdfBlobUrl, isSmallMobile]);
 
   const handlePageChange = (page: number) => {
     if (showWarningModal) return;
@@ -318,34 +325,42 @@ const PostView: React.FC = () => {
         }}
       />
       {/* 1280px */}
-      <div ref={scrollContainerRef} className="postView w-screen mb-[7vh] ">
+      <div ref={scrollContainerRef} className="postView w-screen mb-[7vh] max-[480px]:mb-0">
         {/* header */}
 
         <div
-          className={` fixed top-[71px] left-0 w-full z-50 transition-transform duration-70 ease-out  bg-[#fff] `}
+          className={`left-0 w-full z-50 bg-[#fff] ${
+            isSmallMobile
+              ? "sticky top-0"
+              : "fixed top-[71px] transition-transform duration-70 ease-out"
+          }`}
           style={{
-            transform: isHeaderTouchTop
-              ? `translateY(0)` // 마커에 닿았을 때
-              : `translateY(-${headerOffset + 72}px )`, // 그 외
+            transform: isSmallMobile
+              ? undefined // 모바일은 항상 화면 위에 고정
+              : isHeaderTouchTop
+                ? `translateY(0)` // 마커에 닿았을 때
+                : `translateY(-${headerOffset + 72}px )`, // 그 외
           }}
         >
-          {!isHeaderTouchTop ? <MainNav /> : <></>}
+          {!isHeaderTouchTop && !isSmallMobile ? <MainNav /> : <></>}
 
           <HeaderWithBack
             backUrl={id ? `/detail/${id}` : "/"}
             headerTitle={script?.title ?? ""}
-            headerFont={`${isSmallMobile ? "h5-bold" : "h1-bold"}`}
+            headerFont={`${isSmallMobile ? "p-large-bold" : "h1-bold"}`}
             subtitle={script?.writer ?? ""}
-            subFont={`${isSmallMobile ? "p-large-bold" : "h3-bold"}`}
+            subFont={`${isSmallMobile ? "p-small-bold" : "h3-bold"}`}
             className={`${
-              isSmallMobile ? "mb-[20px] mt-[25px]  " : "mb-[23px] mt-[37px] "
+              isSmallMobile ? "" : "mb-[23px] mt-[37px] "
             } mx-auto `}
           />
 
-          <span className="absolute z-100 w-[200vw] border border-[var(--purple7)] left-[-50%]" />
+          {!isSmallMobile && (
+            <span className="absolute z-100 w-[200vw] border border-[var(--purple7)] left-[-50%]" />
+          )}
         </div>
 
-        <div className="relative w-full pt-[179px]">
+        <div className="relative w-full pt-[179px] max-[480px]:pt-0">
           {showWarningModal && (
             <>
               <WarningModal onClose={() => setShowWarningModal(false)} />
@@ -361,7 +376,7 @@ const PostView: React.FC = () => {
                 >
                   {Array.from(new Array(numPages), (_, index) => (
                     <div
-                      className="relative"
+                      className="relative max-[480px]:scroll-mt-[74px]"
                       id={`page-${index + 1}`}
                       key={`page-${index + 1}`}
                     >
@@ -371,9 +386,9 @@ const PostView: React.FC = () => {
                         renderTextLayer={false}
                         renderAnnotationLayer={false}
                       />
-                      {index === 0 && showWarningModal && (
+                      {(index === 0 || isSmallMobile) && showWarningModal && (
                         <div
-                          className="absolute inset-0 z-[1] bg-[#535353]"
+                          className="absolute inset-0 z-[1] bg-[#535353] max-[480px]:bg-[#3c3c3c]/90"
                           aria-hidden="true"
                         />
                       )}
@@ -390,25 +405,27 @@ const PostView: React.FC = () => {
           {/* 653px */}
           <div
             ref={footerControlRef}
-            className={` w-screen  ${
-              isFooterVisible
-                ? "absolute "
-                : "fixed transition-transform duration-100 ease-linear"
-            }  top-[100%] bg-[#FFF] h-[7vh]`}
+            className={` w-screen bg-[#FFF] h-[7vh] ${
+              isSmallMobile
+                ? // 경고창이 떠 있는 동안은 body가 고정돼 sticky가 동작하지 않는다
+                  `${showWarningModal ? "fixed" : "sticky"} bottom-[var(--bottom-tab-bar-height)] z-10`
+                : isFooterVisible
+                  ? "absolute top-[100%]"
+                  : "fixed transition-transform duration-100 ease-linear top-[100%]"
+            }`}
             style={{
-              transform: isFooterVisible
-                ? "translateY(0px)"
-                : `translateY(-${offset}px)`,
+              transform:
+                isSmallMobile || isFooterVisible ? "translateY(0px)" : `translateY(-${offset}px)`,
 
-              height: `${barHeight}px`,
+              height: isSmallMobile ? "50px" : `${barHeight}px`,
 
               // left: `33.9svw`,
             }}
           >
-            <span className="absolute w-[100vw] border border-[var(--purple7)] " />
+            <span className="absolute w-[100vw] border border-[var(--purple7)] max-[480px]:border-t-0 max-[480px]:border-[var(--grey3)]" />
             <div
               className={`relative m-auto  pdfSize  flex flex-row h-full gap-[1.53%] items-center box-border ${
-                isSmallMobile ? "px-[4.7vw]" : ""
+                isSmallMobile ? "px-[16px] gap-[14px]" : ""
               }`}
               style={{
                 pointerEvents: isMoreBtn ? "none" : "auto",
@@ -417,7 +434,10 @@ const PostView: React.FC = () => {
               {isMoreBtn ? (
                 <div
                   className={`absolute z-10 flex bg-[var(--white)] border border-[var(--grey3)] w-fit  rounded-[5px] items-center gap-[10px] px-[7px] py-[7px] transition-transform duration-100 ease-linear ${
-                    isSmallMobile ? "left-[12.18vw]" : "left-[30px]"
+                    isSmallMobile
+                      ? // 레이어를 나누지 않으면 iOS Safari가 확대 비율 숫자를 다시 그리지 않는다
+                        "left-[10px] bottom-[calc(100%_+_8px)] will-change-transform"
+                      : "left-[30px]"
                   }`}
                   style={{ pointerEvents: "auto" }}
                 >
@@ -469,22 +489,22 @@ const PostView: React.FC = () => {
                   setIsMoreBtn(!isMoreBtn);
                 }}
                 style={{ pointerEvents: "auto" }}
-                className="transition-all duration-100 hover:scale-[1.15]"
+                className="max-[480px]:shrink-0 transition-all duration-100 hover:scale-[1.15]"
               >
                 <img src={moreBtn} alt="더보기" className="no-drag"></img>
               </button>
               <button
                 onClick={handleLikeClick}
-                className="transition-all duration-100 hover:scale-[1.1]"
+                className="max-[480px]:shrink-0 transition-all duration-100 hover:scale-[1.1]"
               >
                 <img
-                  className={`no-drag ${isSmallMobile ? "w-[27px]" : ""}`}
+                  className={`no-drag ${isSmallMobile ? "w-[24px]" : ""}`}
                   src={isLiked ? redHeartIcon : heartIcon}
                   alt="좋아요"
                 ></img>
               </button>
               <button
-                className={`no-drag transition-all duration-100 hover:scale-[1.1] `}
+                className={`no-drag max-[480px]:shrink-0 transition-all duration-100 hover:scale-[1.1] `}
                 onClick={() => {
                   navigate(`/review/${id}`);
                 }}
@@ -492,7 +512,7 @@ const PostView: React.FC = () => {
                 <img
                   src={commentIcon}
                   alt="후기"
-                  className={`no-drag  ${isSmallMobile ? "w-[34px]" : ""}`}
+                  className={`no-drag  ${isSmallMobile ? "w-[26px]" : ""}`}
                 />
               </button>
 
@@ -508,8 +528,8 @@ const PostView: React.FC = () => {
                   className="w-full accent-[#6A39C0] h-[3px]"
                 />
                 <span
-                  className={` text-black whitespace-nowrap p-large-medium no-drag ${
-                    isSmallMobile ? "ml-[7vw]" : "ml-[32px]"
+                  className={` text-black whitespace-nowrap p-large-medium max-[480px]:text-[14px] no-drag ${
+                    isSmallMobile ? "ml-[14px]" : "ml-[32px]"
                   } `}
                 >
                   {currentPage} / {numPages}

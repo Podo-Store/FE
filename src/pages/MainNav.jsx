@@ -51,7 +51,7 @@ function MainNav() {
           }}
         >
           <img className="icon h-[30.086px]" src={navLogo} alt="logo" />
-          <img src={navTitle} alt="포도상점" className="h-[28px]"></img>
+          <img src={navTitle} alt="포도상점" className="h-[28px] max-[480px]:h-[18px]"></img>
         </Link>
         <ul className="navbar_menu">
           <li>

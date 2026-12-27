@@ -12,12 +12,17 @@
     width: 440px;
   }
   @include r.media-small-mobile {
-    width: 87.5%;
+    width: 100%;
+    padding: 0 16px;
+    box-sizing: border-box;
   }
 }
 .detail .detail-wrap {
   margin: 6.5vh 0;
   margin-bottom: 5%;
+  @include r.media-small-mobile {
+    margin: 8px 0 40px;
+  }
 }
 
 .detail .detail-wrap .content {
@@ -39,9 +44,9 @@
   }
 
   @include r.media-small-mobile {
-    grid-template-columns: 126px 1fr;
-    grid-template-rows: 120px auto;
-    column-gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 }
 
@@ -59,9 +64,7 @@
     padding-left: 0;
   }
   @include r.media-small-mobile {
-    grid-row: 1;
-
-    width: 120px;
+    width: 100%;
   }
 }
 
@@ -630,5 +633,187 @@
   font-size: 1.852vh;
   @include r.media-tablet {
     width: 159px;
+  }
+}
+
+// 가격·옵션 묶음. 모바일에서만 상자로 보이고, 그 외에는 레이아웃에 영향을 주지 않는다.
+.detail .detail-price-box {
+  display: contents;
+}
+
+@include r.media-small-mobile {
+  .detail .detail-title#title {
+    padding: 0 10px;
+  }
+
+  .detail .detail-title#title section {
+    gap: 4px;
+  }
+
+  .detail .detail-title hr#detail-hr-1,
+  .detail .detail-description hr {
+    border: none;
+    border-top: 1px solid var(--grey3);
+  }
+
+  .detail .detail-title hr#detail-hr-1:nth-of-type(1) {
+    margin: 0 0 20px;
+  }
+
+  .detail hr#detail-hr-2,
+  .detail .detail-title hr#detail-hr-3,
+  .detail .detail-title hr#detail-hr-1:last-child {
+    display: none;
+  }
+
+  .detail .detail-price-wrap {
+    gap: 20px;
+  }
+
+  .detail .detail-plot {
+    padding: 0 10px;
+    height: auto;
+  }
+
+  .detail .detail-plot p,
+  .detail .script-intention p {
+    padding-right: 0;
+    color: var(--grey7);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .detail .script-intention p {
+    padding: 0 10px;
+  }
+
+  .detail .detail-price-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 16px;
+
+    background-color: #faf9fc;
+    border: 1px solid var(--grey3);
+    border-radius: 14px;
+  }
+
+  .detail .detail-price {
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .detail .detail-price .price > p {
+    margin: 0;
+  }
+
+  .detail .option-select {
+    margin: 0;
+  }
+
+  .detail .option-select select {
+    padding: 0 46px 0 16px;
+    height: 50px;
+
+    background-image: url("./../../assets/image/button/listOpenBtn.svg");
+    background-position: calc(100% - 16px) center;
+    background-size: 18px;
+    border-color: var(--grey3);
+    border-radius: 10px;
+
+    // 16px보다 작으면 아이폰에서 누를 때 화면이 확대된다
+    font-size: 16px;
+    color: var(--grey5);
+    text-align: left;
+    text-align-last: left;
+  }
+
+  .detail div#detail-amount-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .detail div#detail-amount-wrap div#detail-amount:nth-of-type(n) {
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin: 0;
+    padding: 12px 14px;
+
+    background-color: #fff;
+    border: 1px solid var(--grey3);
+    border-radius: 10px;
+  }
+
+  .detail div#detail-amount-wrap div#detail-amount:nth-of-type(n) div#detail-amount-title {
+    flex: 1;
+    gap: 6px;
+    white-space: nowrap;
+
+    // "ㄴ" 모양 아이콘
+    img:first-child {
+      display: none;
+    }
+  }
+
+  .detail #detail-amount-wrap #detail-amount-price {
+    margin-left: auto;
+  }
+
+  .detail #detail-amount-wrap .price-wrapper {
+    gap: 6px;
+  }
+
+  .detail div#detail-amount-wrap div#detail-amount div#detail-amount-price p#price {
+    margin: 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  .detail .total-price {
+    padding: 0 10px;
+  }
+
+  .detail div#total-price-won {
+    gap: 2px;
+  }
+
+  .detail .detail-btn-wrap {
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .detail .detail-btn-wrap button#purchase-btn {
+    border-radius: 10px;
+  }
+
+  // 로고 헤더(48px)와 소개·후기 탭(44px) 아래에 맞춰 멈춘다
+  .detail #detail-intro,
+  .detail #detail-review {
+    scroll-margin-top: 92px;
+  }
+
+  .detail .detail-description {
+    padding-top: 24px;
+  }
+
+  .detail .detail-description > hr:first-child {
+    display: none;
+  }
+
+  .detail .detail-description hr:nth-of-type(n) {
+    margin: 20px 0;
+  }
+
+  .detail .detail-description p#preview-title {
+    margin: 0 0 12px;
+  }
+
+  .detail .detail-description .description-pdf canvas {
+    border-radius: 14px;
   }
 }

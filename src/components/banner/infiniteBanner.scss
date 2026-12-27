@@ -13,6 +13,54 @@
   }
 }
 
+.bg-img-div .banner-count {
+  display: none;
+}
+
+// 모바일: 가운데 배너 양옆으로 앞뒤 배너가 살짝 보인다
+.bg-img-div {
+  @include r.media-small-mobile {
+    .banner-viewport {
+      touch-action: pan-y;
+      padding: 0 12px;
+      border-radius: 0;
+      box-sizing: border-box;
+    }
+
+    .banner-slide {
+      padding: 0 4px;
+      box-sizing: border-box;
+    }
+
+    .banner-slide img {
+      display: block;
+      aspect-ratio: 668 / 213;
+      object-fit: cover;
+    }
+
+    .banner-arrow,
+    .banner-dots {
+      display: none;
+    }
+
+    .banner-count {
+      display: grid;
+      place-items: center;
+
+      position: absolute;
+      top: 8px;
+      right: 24px;
+
+      min-width: 40px;
+      height: 20px;
+
+      background-color: rgba(0, 0, 0, 0.35);
+      border-radius: 30px;
+      color: #fff;
+    }
+  }
+}
+
 .bgImg {
   background-size: cover;
 

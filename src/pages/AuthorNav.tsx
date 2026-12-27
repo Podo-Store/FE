@@ -7,7 +7,9 @@ import ImageBtn from "@/components/button/ImageBtn";
 
 import AuthContext from "../contexts/AuthContext";
 import { useNavigateWithRefresh } from "@/hooks/useNavigateWithRefresh";
+import useWindowDimensions from "@/hooks/useWindowDimensions";
 
+import AuthorIcon from "../assets/image/navBar/tab-author.svg?react";
 import hamburgerBtn from "../assets/image/navBar/hamburgerBtn.svg";
 import navLogo from "../assets/image/navBar/navLogo.svg";
 import navTitle from "../assets/image/navBar/navTitle.svg";
@@ -21,6 +23,7 @@ function AuthorNav() {
   const navigateWithRefresh = useNavigateWithRefresh();
   const location = useLocation();
   const [openDialog, setOpenDialog] = useState(false);
+  const { isSmallMobile } = useWindowDimensions().widthConditions;
 
   return (
     <>
@@ -38,13 +41,21 @@ function AuthorNav() {
           onClick={(event) => navigateWithRefresh(event, "/author")}
         >
           <img className="icon h-[30.086px]" src={navLogo} alt="logo" />
-          <img src={navTitle} alt="포도상점" className="h-[28px]" />
-          <span
-            className="p-large-bold text-[var(--purple1)] ml-[calc(10px_-_1.5rem)]"
-            style={{ lineHeight: 1 }}
-          >
-            작가 공간
-          </span>
+          <img src={navTitle} alt="포도상점" className="h-[28px] max-[480px]:h-[18px]" />
+          {isSmallMobile ? (
+            <AuthorIcon
+              role="img"
+              aria-label="작가 공간"
+              className="w-[16px] h-[16px] mt-[-9px] ml-[calc(3px_-_1.5rem)] text-[var(--purple4)]"
+            />
+          ) : (
+            <span
+              className="p-large-bold text-[var(--purple1)] ml-[calc(10px_-_1.5rem)]"
+              style={{ lineHeight: 1 }}
+            >
+              작가 공간
+            </span>
+          )}
         </Link>
         <ul className="navbar_menu">
           <li>

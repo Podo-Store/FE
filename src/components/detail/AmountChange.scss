@@ -10,14 +10,18 @@
     left: 117px;
   }
   @include r.media-small-mobile {
-    gap: 5px;
-    left: 102px;
+    position: static;
+    gap: 4px;
   }
 }
 
 .amount-change img {
   width: 16px;
   height: 16px;
+  @include r.media-small-mobile {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .amount-change > p {
